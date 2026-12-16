@@ -1,0 +1,35 @@
+import asyncio, json
+from playwright.async_api import async_playwright
+B='http://localhost:8080'
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width':1280,'height':900})
+        feil=[]
+        pg.on('console', lambda m: feil.append(m.text) if m.type=='error' else None); pg.on('pageerror', lambda e: feil.append(str(e)))
+        await pg.goto(B+'/wp-login.php'); await pg.fill('#user_login','saksbehandler'); await pg.fill('#user_pass','passord123'); await pg.click('#wp-submit'); await pg.wait_for_load_state('networkidle')
+        await pg.goto(B+'/skolestaben/#ny-sak'); await pg.wait_for_selector('input[name=tittel]')
+        print('vanlig: pragmatiker synlig', await pg.is_visible('select[name=pragmatiker]'), '| verktøy skjult', not await pg.is_visible('input[name=verktoy]'))
+        await pg.screenshot(path='ros-1-vanlig.png', full_page=True)
+        await pg.click('text=ROS og DPIA av et digitalt verktøy')
+        avkr = await pg.eval_on_selector_all('input[name=radgivere]:checked', 'e=>e.map(x=>x.value)')
+        print('ros: avkrysset', avkr, '| stopp', await pg.is_checked('input[name=godkjenn_plan]'), '| pragmatiker skjult', not await pg.is_visible('select[name=pragmatiker]'))
+        await pg.fill('input[name=verktoy]','Lesesenteret Pluss'); await pg.fill('input[name=leverandor]','Lesesenteret AS')
+        await pg.select_option('select[name=systemtype]','Digitalt læremiddel')
+        await pg.fill('textarea[name=ros_formal]','Lesetrening og kartlegging av lesenivå på mellomtrinnet.')
+        await pg.fill('textarea[name=brukere]','Elever og lærere på 5.–7. trinn, om lag 600 elever')
+        await pg.set_input_files('.sks-skjult[type=file], input.sks-skjult', ['notat-kommunedirektor.docx'])
+        await pg.set_input_files('.sks-gruppe input[type=file]', '/tmp/kommunens-mal.txt')
+        await pg.check('input[name=personvern]')
+        await pg.screenshot(path='ros-2-skjema.png', full_page=True)
+        await pg.click('text=Gi skolesjefen oppdraget')
+        await pg.wait_for_selector('.sks-godkjenning', timeout=60000)
+        await pg.click('text=Godkjenn og sett i gang staben')
+        await pg.wait_for_selector('.sks-resultat', timeout=240000)
+        await pg.wait_for_timeout(800)
+        print('fase:', await pg.inner_text('.sks-sakshode .sks-merke'))
+        print('kort:', await pg.eval_on_selector_all('.sks-kort h5, .sks-kort strong', 'e=>e.map(x=>x.textContent).slice(0,14)'))
+        print('fargeceller:', await pg.eval_on_selector_all('td.sks-risiko-hoy, td.sks-risiko-middels, td.sks-risiko-lav', 'e=>e.length'))
+        await pg.screenshot(path='ros-3-ferdig.png', full_page=True)
+        print('feil:', feil)
+        await b.close()
+asyncio.run(main())

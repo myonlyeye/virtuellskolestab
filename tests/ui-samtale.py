@@ -1,0 +1,27 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1280,'height':1000})
+        fe=[]; pg.on('pageerror', lambda e: fe.append(str(e))); pg.on('console', lambda m: m.type=='error' and fe.append(m.text))
+        await pg.goto('http://localhost:8080/wp-login.php'); await pg.fill('#user_login','saksbehandler'); await pg.fill('#user_pass','passord123'); await pg.click('#wp-submit'); await pg.wait_for_load_state('networkidle')
+        await pg.goto('http://localhost:8080/skolestaben/#sak-59'); await pg.wait_for_selector('.sks-samtale', state='attached', timeout=60000)
+        print('valg:', await pg.eval_on_selector_all('.sks-samtale select option','e=>e.map(x=>x.textContent)'))
+        await pg.select_option('.sks-samtale select','radgiver-juss')
+        print('plassholder:', await pg.get_attribute('[data-rulle=sporfelt]','placeholder'))
+        await pg.select_option('.sks-samtale select','skolesjef')
+        await pg.fill('[data-rulle=sporfelt]','Hvorfor la du mest vekt på konsekvensene for Fjellbygda skule?')
+        await pg.click('.sks-samtale button.sks-hoved')
+        await pg.wait_for_timeout(2500)
+        print('knapp deaktivert under arbeid:', await pg.is_disabled('.sks-samtale button.sks-hoved'))
+        await pg.locator('.sks-samtale').screenshot(path='samtale-1-venter.png')
+        await pg.wait_for_selector('.sks-samtale-innlegg:last-child .sks-samtale-svar', timeout=30000)
+        await pg.locator('.sks-samtale').screenshot(path='samtale-2-svar.png')
+        await pg.locator('.sks-samtale-innlegg:last-child button:has-text("Bruk som endring")').click()
+        await pg.wait_for_timeout(500)
+        print('endringsfelt:', await pg.input_value('[data-rulle=endringsfelt]'))
+        print('brikker:', await pg.eval_on_selector_all('.sks-brikke','e=>e.map(x=>x.textContent)'))
+        await pg.locator('.sks-endring').screenshot(path='samtale-3-endring.png')
+        print('feil i nettleseren:', fe)
+        await b.close()
+asyncio.run(main())

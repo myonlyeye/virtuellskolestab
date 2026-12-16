@@ -1,0 +1,28 @@
+# Testnettstedet lages av tests/oppsett.sh og skal ikke i repoet.
+tests/wp/
+
+# Det testene og modell-attrappen skriver underveis.
+tests/*.png
+tests/*.out
+tests/*.jsonl
+tests/*-sak.json
+tests/siste-*.txt
+tests/prefiks-*
+tests/.pid-*
+tests/har-gitt-503
+tests/treg
+tests/treg-sporsmal
+tests/langt-notat
+tests/prikker
+tests/sporsmal-feil
+tests/samtale-feil-juss
+tests/tom-plan
+tests/darlig-plan
+tests/avvis-store
+tests/claude-uten-effort
+
+# Ferdige pakker.
+dist/
+
+.DS_Store
+Thumbs.db

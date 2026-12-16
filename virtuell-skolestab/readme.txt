@@ -1,0 +1,156 @@
+=== Virtuell skolestab ===
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.8.0
+License: GPLv2 or later
+
+En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
+
+== Beskrivelse ==
+
+Blokken «Virtuell skolestab» gir innloggede brukere et skjema der de laster opp sakens dokumenter og gir skolesjefen et oppdrag. Deretter går saken gjennom den samme arbeidsgangen som i Claude-utvidelsen «Virtuell skolestab»:
+
+1. Skolesjefen leser saken, lager en arbeidsplan og gir rådgiverne hvert sitt oppdrag. Saken kan stoppe her, slik at saksbehandleren svarer på inntil tre spørsmål fra skolesjefen, endrer oppdragene og tar bort eller legger til rådgivere før staben settes i gang.
+2. Rådgiverne utreder parallelt (økonomi, juss, skolefag, spesialpedagogikk, personvern, informasjonssikkerhet, barns rettigheter og skolemiljø, personal, samfunnsplan, kvalitet og data, flerspråklige elever).
+3. Skolesjefen kvalitetssikrer notatene og kan sende inntil tre rådgivere tilbake med oppfølgingsspørsmål.
+4. Skolesjefen skriver utkastet etter malen for saksframlegg.
+5. Motpartsleseren og den folkevalgte leseren går gjennom utkastet. Pragmatikeren leser også utkastet når personvern eller informasjonssikkerhet er med i staben, eller når saksbehandleren ber om det.
+6. Skolesjefen retter, begrunner det som ikke er tatt til følge, og ferdigstiller.
+7. Klarspråkrådgiveren kan gå gjennom språket til slutt.
+8. Etterpå kan saksbehandleren be skolesjefen om endringer. Hver endring blir en ny versjon som kan sammenlignes med den forrige, lastes ned som Word-fil eller gjøres til gjeldende igjen.
+9. Resultatet lastes ned som Word-dokumenter (dokumentet, rådgivernotatene, kontrollørenes merknader og arbeidsplanen) og som en ZIP-fil med alt, også Markdown.
+
+Rolleinstruksene er hentet ordrett fra Claude-utvidelsen. Personvern er avgrenset mot den nye rådgiveren for informasjonssikkerhet, og pragmatikeren er lagt til som kontrollør (se includes/roller-tillegg.php).
+
+= Personvern og informasjonssikkerhet =
+
+Personvernrådgiveren vurderer om behandlingen er lovlig og hvilken risiko den gir for elevene. Rådgiveren for informasjonssikkerhet vurderer trusler, sårbarheter og tiltak for konfidensialitet, integritet og tilgjengelighet. Er begge med, viser personvernrådgiveren til sikkerhetsnotatet i stedet for å gjenta det.
+
+= Pragmatikeren =
+
+Pragmatikeren er motvekten til motpartsleseren. Pragmatikeren sorterer det som står i utkastet, i lovkrav, risikobaserte tiltak og god praksis, og foreslår hva som kan strykes eller forenkles, og hvor arbeidet er godt nok. Lovkrav skal alltid stå, og kostnader er ikke i seg selv grunn til å droppe et tiltak. Skolesjefen veier motpartsleseren og pragmatikeren mot hverandre i revisjonen.
+
+= ROS og DPIA av et digitalt verktøy =
+
+Øverst i skjemaet velger saksbehandleren mellom en vanlig sak og en ROS og DPIA av et digitalt program eller læremiddel. Da er staben valgt på forhånd (personvern, informasjonssikkerhet, juss, skolefag og barns rettigheter), stoppunktet etter arbeidsplanen er slått på, og motpartsleseren og pragmatikeren er kontrollører. Uten egen mal bruker skolesjefen standardmalen, med sammendrag, beskrivelse av behandlingen, leverandør og databehandleravtale, behov for DPIA, rettslig grunnlag, nødvendighet og forholdsmessighet, risikovurdering, tiltaksplan, restrisiko, involvering og godkjenning og forhold som ikke er avklart. Laster saksbehandleren opp kommunens egen mal, bygger skolesjefen vurderingen etter den i stedet.
+
+Skolesjefen leverer teksten og et strukturert risikoregister. Utvidelsen lager selv tabellen over DPIA-kriteriene (WP248), risikotabellene med farger etter risikonivå, risikomatrisene før og etter tiltak, tiltaksplanen og listen over forhold som ikke er avklart. Resultatet er:
+
+* vurderingen som Word-dokument, merket som utkast
+* spørsmål til leverandøren som eget Word-dokument
+* påstander og forutsetninger som må kontrolleres, som eget Word-dokument
+
+Vurderingen er et utkast. Ansvaret ligger hos kommunen som behandlingsansvarlig, og personvernombudet skal gi råd før verktøyet tas i bruk.
+
+== Installasjon ==
+
+1. Last opp mappen virtuell-skolestab til wp-content/plugins/ eller installer ZIP-filen under Utvidelser → Legg til ny.
+2. Aktiver utvidelsen.
+3. Installer og aktiver AI Engine (Meow Apps). Legg til minst ett miljø med API-nøkkel under AI Engine → Settings → AI Environments, og trykk «Refresh Models».
+4. Velg modell og tenkenivå for skolesjefen og for rådgiverne under Innstillinger → Virtuell skolestab, og trykk «Test modellene».
+5. Legg blokken «Virtuell skolestab» på en side (eller bruk kortkoden [virtuell_skolestab]).
+
+== Innstillinger ==
+
+* Modell for skolesjefen og for rådgiverne og kontrollørene, valgt blant alle miljøene i AI Engine (Google, OpenAI, Anthropic, Mistral, OpenRouter og andre), eller AI Engines standardmodell eller raske standardmodell. Google-modeller kjøres direkte mot Gemini med nøkkelen fra AI Engine. Andre modeller kjøres gjennom AI Engines spørre-API, og bruken vises da i AI Engines statistikk.
+* Tenkenivå for skolesjefen og for rådgiverne: modellens standard, lav, middels, høy eller maks. Nivået oversettes for hver leverandør: thinkingLevel for Gemini (maks blir høy), reasoning effort for OpenAI og effort med adaptiv tenkning for Claude. Avviser en eldre Claude-modell effort, kjøres forespørselen på nytt uten.
+* Nettsøk for rådgiverne og motpartsleseren (for lovtekst, veiledere og statistikk).
+* Høyst antall rådgivere per sak, og hvor mange som arbeider samtidig.
+* Hvem som kan bruke staben, filgrenser og automatisk sletting av gamle saker.
+
+Forespørsler direkte til Gemini sendes alltid med store=false, slik at Google blir bedt om ikke å lagre dem.
+
+== Bufring ==
+
+Alle forespørsler i en sak begynner med det samme: felles instruks, dokumentene og bestillingen. Rollen og oppgaven kommer til slutt. Da kan Gemini, OpenAI og Claude bufre dokumentene, slik at de ikke må leses på nytt for hver rådgiver. Den første rådgiveren starter noen sekunder før de andre, slik at bufferen er fylt når de neste starter.
+
+== Personvern og sikkerhet ==
+
+* Dokumentene sendes til språkmodellen som er valgt (Google Gemini eller en annen modell gjennom AI Engine). Brukeren må bekrefte at de ikke inneholder personopplysninger om enkeltelever eller enkeltansatte, eller at det er avklart at de kan sendes. Kommunen bør ha en databehandleravtale med leverandøren av språkmodellen og ha vurdert personvernkonsekvensene før staben tas i bruk med reelle saker.
+* Når en Google-modell brukes, lastes PDF-er og bilder opp til Gemini Files API, der de ligger i inntil 48 timer. De slettes der når saken slettes.
+* Saksmappene ligger i wp-content/uploads/virtuell-skolestab/ med tilfeldige navn og sperres med .htaccess. På nginx gjelder ikke .htaccess. Flytt da mappen ut av webroten:
+  define( 'SKS_LAGRINGSMAPPE', '/sti/utenfor/webroten/skolestab' );
+* Hver bruker ser bare sine egne saker. Administratorer kan se alle.
+* Besøkende som ikke er logget inn, kan slippes til under Innstillinger → Virtuell skolestab. Det er slått av som standard. Sakene deres knyttes til nettleseren med informasjonskapselen sks_gjest (HttpOnly, SameSite=Lax), og bare samme nettleser ser dem. Forespørsler som endrer noe, må komme fra blokken. Det er en grense for antall nye saker per besøkende per døgn (per nettleser og per IP-adresse). Besøkende bruker API-nøkkelen nettstedet har satt opp. Bruker du AI Engine Pro med egne grenser for gjester, gjelder de også her.
+* Nedlasting går gjennom REST-API-et med tilgangskontroll.
+
+== Drift ==
+
+Hvert steg er én forespørsel til språkmodellen og kjøres i sin egen HTTP-forespørsel, styrt fra nettleseren. Steget fortsetter på serveren selv om en mellomtjener (for eksempel nginx eller Cloudflare) avbryter forbindelsen, og nettleseren følger med på status. Lukkes fanen, stopper arbeidsgangen etter steget som kjører, og fortsetter når saken åpnes igjen.
+
+Serveren må tillate at PHP kjører i flere minutter per forespørsel (set_time_limit) og utgående HTTPS til leverandørene som brukes. PHP-utvidelsen zip trengs for Word-filene.
+
+Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini_base_url, sks_gemini_timeout, sks_gemini_ventetider, sks_lagringsmappe, sks_maks_tegn_per_dokument og sks_docx_bunntekst.
+
+== Viktig ==
+
+Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
+
+== Endringer ==
+
+= 1.8.0 =
+* Ny sakstype: Samtal med staben. Saksbehandleren drøfter et spørsmål med skolesjefen og staben uten at det skrives noe dokument, og samtalen kan gå fram og tilbake så lenge saksbehandleren vil.
+* Skolesjefen vurderer hvert spørsmål og henter selv inn høyst tre rådgivere når spørsmålet trenger det. Rådgiverne gir korte innspill samtidig, og skolesjefen skriver ett samlet svar der det går fram hva hver av dem mener. Innspillene kan leses under svaret.
+* Saksbehandleren kan også spørre en rådgiver eller en kontrollør direkte. Hvem i staben som kan delta, velges når samtalen startes.
+* «Gjør samtalen til en sak» åpner skjemaet for en vanlig sak med tittelen og bakgrunnen fylt ut. Dokumentene følger med, og samtalen tas inn i bestillingen som avklaringer. Samtalen blir stående som den er.
+* Samtalen kan lastes ned som Markdown, med innspillene fra staben til slutt.
+
+= 1.7.0 =
+* Spør staben: Når dokumentet er ferdig, kan saksbehandleren stille skolesjefen, en rådgiver, en kontrollør eller klarspråkrådgiveren spørsmål om arbeidet. Svarene lagres i en egen samtale i saken og endrer verken dokumentet, versjonene eller stegene.
+* Den som spørres, får sitt eget grunnlag: skolesjefen arbeidsplanen, notatene og innvendingene, rådgiveren oppdraget og notatet sitt, kontrolløren utkastet den leste og hvordan innvendingene ble behandlet. Alle får det gjeldende dokumentet og de siste spørsmålene og svarene i samtalen.
+* «Bruk som endring» legger svaret inn i endringsbestillingen. Skolesjefen får da svaret med som grunnlag for endringen.
+* Svar som gjelder en eldre versjon, merkes. Spørsmål og svar kan fjernes enkeltvis, og samtalen kan lastes ned som Markdown.
+
+= 1.6.4 =
+* Alle dokumentene kan lastes ned som Markdown-filer (.md) ved siden av Word-filene, og hver versjon kan lastes ned som Markdown. Sideskift blir skillelinjer, og fargemarkørene i risikotabellene fjernes.
+
+= 1.6.3 =
+* Lange dokumenter skrives ikke lenger inne i JSON. Skolesjefen og klarspråkrådgiveren skriver dokumentet som Markdown under markørlinjer (===DOKUMENT===, ===BEHANDLING=== og så videre). Noen modeller ga opp når et langt dokument skulle pakkes inn i et JSON-felt, og leverte bare «...». Svar i det gamle JSON-formatet tolkes fortsatt.
+
+= 1.6.2 =
+* Kontroll av at dokumentet er helt. Svarer skolesjefen med «...», «[...]» eller «resten er uendret» i stedet for hele dokumentet, får han ett nytt forsøk med beskjed om hva som var galt. Skjer det igjen, stopper steget med en forklaring.
+* Språkvasken kjører ikke på et tomt dokument. Leverer klarspråkrådgiveren ikke hele teksten, beholdes teksten slik skolesjefen skrev den.
+* Er det gjeldende dokumentet ufullstendig, bygger «Be om endringer» på utkastet og kontrollørenes merknader.
+
+= 1.6.1 =
+* Ny regel for formen: vurderinger og begrunnelser skrives i løpende prosa med informative mellomtitler. Punktlister brukes bare til oppramsing av likeverdige ting som vedtakspunkter, vilkår og vedlegg. Skolesjefen skriver notatene om til sammenhengende tekst, og klarspråkrådgiveren gjør om lister med vurderinger til prosa.
+
+= 1.6.0 =
+* Modeller og nøkler hentes bare fra AI Engine. De egne innstillingene for Gemini er fjernet.
+* Tenkenivå for skolesjefen og for rådgiverne, også for Claude (effort med adaptiv tenkning) og OpenAI.
+* Eksporten til verktøyet «ROS og DPIA for skolen» er fjernet.
+* Tekstfelt og forhåndsvisninger beholder rulleposisjonen mens staben arbeider.
+
+= 1.5.0 =
+* Ny rådgiver for informasjonssikkerhet. Personvernrådgiveren er avgrenset mot den.
+* Ny kontrollør, pragmatikeren, som foreslår forenklinger og skiller lovkrav fra god praksis. Kan velges i skjemaet for vanlige saker.
+* Ny sakstype: ROS og DPIA av et digitalt verktøy, med risikoregister, fargede tabeller, tiltaksplan, spørsmål til leverandøren, liste over uavklarte forhold, støtte for kommunens egen mal og eksport til verktøyet «ROS og DPIA for skolen».
+* Tabeller i Word-filene får kolonnebredder etter innholdet.
+
+= 1.4.0 =
+* Valg for å la besøkende som ikke er logget inn, bruke staben, med grense per døgn.
+
+= 1.3.2 =
+* Blokken viser ikke lenger overskriften «Virtuell skolestab».
+
+= 1.3.1 =
+* Fjernet kostnadsanslag, kostnadsvisning og kostnadstak.
+
+= 1.3.0 =
+* Stoppunkt etter arbeidsplanen med spørsmål fra skolesjefen, redigerbare oppdrag og valg av rådgivere.
+* Endringer etter at dokumentet er ferdig, med versjoner, sammenligning og gjenoppretting.
+* Felles begynnelse i alle forespørsler, slik at leverandørene kan bufre dokumentene.
+* Høyere svargrense for Claude og andre modeller gjennom AI Engine.
+
+= 1.2.0 =
+* Alle miljøer og modeller i AI Engine kan velges, også OpenAI og Anthropic.
+* Modellisten for Google hentes også direkte fra Google.
+* PDF-er lastes opp til Gemini først når de trengs, og per nøkkel.
+* Skolesjefens arbeidsplan tolkes mer tilgivende. Uten gyldige rådgivere prøver staben én gang til og går ellers videre med skolefag og juss.
+
+= 1.1.0 =
+* Henter Gemini-nøkkel og modellvalg fra AI Engine.
+
+= 1.0.0 =
+* Første versjon.

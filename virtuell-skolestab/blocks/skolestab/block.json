@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "virtuell-skolestab/skolestab",
+	"version": "1.0.0",
+	"title": "Virtuell skolestab",
+	"category": "widgets",
+	"icon": "groups",
+	"description": "Last opp dokumenter, gi skolesjefen et oppdrag og la en stab av KI-rådgivere utrede saken gjennom Gemini. Resultatet lastes ned som Word-dokumenter.",
+	"keywords": [ "skolesjef", "saksframlegg", "rådgivere", "gemini", "KI" ],
+	"textdomain": "virtuell-skolestab",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "wide"
+		},
+		"tittel": {
+			"type": "string",
+			"default": "Virtuell skolestab"
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./editor.js",
+	"render": "file:./render.php"
+}
