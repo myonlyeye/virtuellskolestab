@@ -1,6 +1,6 @@
 # Virtuell skolestab
 
-En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar, notater og ROS/DPIA av digitale verktøy. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
+En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar og notater. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
 
 Brukeren er fagperson i oppvekstsektoren og ikke utvikler. Forklar endringer i vanlig språk. Si tydelig fra om noe er usikkert eller ikke testet.
 
@@ -28,7 +28,6 @@ Filene i `virtuell-skolestab/includes/`:
 - `class-rest.php` har REST-rutene under `virtuell-skolestab/v1`. `tilstand()` er alt nettleseren får vite om en sak.
 - `class-sak.php` lagrer sakene som en privat posttype, `sks_sak`. Filene til hver sak ligger i en egen mappe under `uploads/virtuell-skolestab/`, med undermappene `kilder`, `notater`, `ut`, `logg` og `versjoner`.
 - `class-samtale.php` håndterer spørsmål til staben i ferdige saker og sakstypen `samtale`.
-- `class-ros.php` håndterer sakstypen `ros-dpia`: kriteriene, risikotabellen, matrisen, tiltaksplanen og malen.
 - `class-roller.php`, `roller-data.php` og `roller-tillegg.php` inneholder skolesjefen, rådgiverne og kontrollørene med instruksene sine. Felles skriveregler står i `felles_regler()` og `formregel()`.
 - `class-motor.php`, `class-ai-engine.php` og `class-gemini.php` står for modellkallene. Alt går gjennom oppsettet i AI Engine, og utvidelsen har ingen egne API-nøkler. Google-miljøer kalles direkte med Gemini-API-et, alltid med `store: false`. Claude får adaptiv tenkning og `output_config.effort` gjennom filteret `mwai_anthropic_body`. Hvis modellen avviser det, gjøres kallet på nytt uten filteret.
 - `class-docx.php` lager Word-filene, `class-tekstuttrekk.php` henter tekst ut av opplastede filer, og `class-gjest.php` styrer gjestetilgangen.
@@ -48,9 +47,9 @@ Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som
 
 ## Det brukeren har bestemt
 
-- Grensesnittet skal ikke vise kostnader, ha sideoverskrift eller ha eksport til ROS-appen.
+- Grensesnittet skal ikke vise kostnader eller ha sideoverskrift.
 - Modellene velges bare i AI Engine. Skolesjefen og rådgiverne har hvert sitt tenkenivå.
-- ROS/DPIA-malen i `class-ros.php` er standard, så lenge brukeren ikke laster opp en egen mal.
+- Sakstypen ROS og DPIA (`ros-dpia`) ble fjernet i versjon 1.9.0 og skal lages i en egen utvidelse. Ikke legg den inn igjen. ROS-saker fra før det åpnes som vanlige saker. Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellene og de to ekstra Word-filene i `steg_dokumenter()` er beholdt for de sakene, og `tests/eldre-ros.py` tester dem.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).

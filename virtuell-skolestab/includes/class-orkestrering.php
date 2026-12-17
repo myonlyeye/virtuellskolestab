@@ -63,10 +63,6 @@ class SKS_Orkestrering {
 		return ! empty( $b['godkjenn_plan'] );
 	}
 
-	public static function er_ros( $id ) {
-		return SKS_Ros::er_ros( SKS_Sak::bestilling( $id ) );
-	}
-
 	/** Er saken en samtale med staben, uten dokument? */
 	public static function er_samtale( $id ) {
 		return SKS_Samtale::SAKSTYPE === ( SKS_Sak::bestilling( $id )['sakstype'] ?? '' );
@@ -86,17 +82,13 @@ class SKS_Orkestrering {
 
 	private static function beregn_kontrollorer( $id ) {
 		$b = SKS_Sak::bestilling( $id );
-		if ( SKS_Ros::er_ros( $b ) ) {
-			$k = SKS_Ros::KONTROLLORER;
-		} else {
-			$k = array( 'kontroll-motpartsleser', 'kontroll-folkevalgt' );
-			// Saker fra før pragmatikeren fantes, har ikke feltet og skal ikke få ham.
-			$valg = isset( $b['pragmatiker'] ) ? $b['pragmatiker'] : 'nei';
-			$plan = self::plan( $id );
-			$stab = $plan ? wp_list_pluck( $plan['radgivere'], 'rolle' ) : array();
-			if ( 'ja' === $valg || ( 'auto' === $valg && array_intersect( $stab, array( 'radgiver-personvern', 'radgiver-informasjonssikkerhet' ) ) ) ) {
-				$k[] = 'kontroll-pragmatiker';
-			}
+		$k = array( 'kontroll-motpartsleser', 'kontroll-folkevalgt' );
+		// Saker fra før pragmatikeren fantes, har ikke feltet og skal ikke få ham.
+		$valg = isset( $b['pragmatiker'] ) ? $b['pragmatiker'] : 'nei';
+		$plan = self::plan( $id );
+		$stab = $plan ? wp_list_pluck( $plan['radgivere'], 'rolle' ) : array();
+		if ( 'ja' === $valg || ( 'auto' === $valg && array_intersect( $stab, array( 'radgiver-personvern', 'radgiver-informasjonssikkerhet' ) ) ) ) {
+			$k[] = 'kontroll-pragmatiker';
 		}
 		$k = array_values( array_filter( (array) apply_filters( 'sks_kontrollorer', $k, $id ), array( 'SKS_Roller', 'finnes' ) ) );
 		return $k ? $k : array( 'kontroll-motpartsleser' );
@@ -443,21 +435,6 @@ class SKS_Orkestrering {
 			$t .= '- Kommune: ' . ( $b['kommune'] ?: $ikke ) . "\n";
 			$t .= '- Målform: ' . self::malform( $id ) . "\n\n";
 			$t .= "## Bakgrunn fra saksbehandleren\n\n" . ( $b['oppdrag'] ?: $ikke ) . "\n\n";
-		} elseif ( SKS_Ros::er_ros( $b ) ) {
-			$t .= "- Leveranse: ROS og DPIA av et digitalt verktøy (risiko- og sårbarhetsanalyse og vurdering av personvernkonsekvenser)\n";
-			$t .= '- Verktøy: ' . ( $b['verktoy'] ?: $ikke ) . "\n";
-			$t .= '- Leverandør: ' . ( $b['leverandor'] ?: $ikke ) . "\n";
-			$t .= '- Type verktøy: ' . ( $b['systemtype'] ?: $ikke ) . "\n";
-			$t .= '- Behandlingsansvarlig kommune: ' . ( $b['kommune'] ?: $ikke ) . "\n";
-			$t .= '- Frist: ' . ( $b['frist'] ?: $ikke ) . "\n";
-			$t .= '- Målform: ' . self::malform( $id ) . "\n\n";
-			$t .= "### Hva verktøyet skal brukes til\n\n" . $b['oppdrag'] . "\n\n";
-			$t .= "### Hvem som skal bruke det, og på hvilke trinn og fag\n\n" . ( $b['brukere'] ?: $ikke ) . "\n\n";
-			$t .= "### Det saksbehandleren vet om innlogging, integrasjoner og opplysninger\n\n" . ( $b['kjent'] ?: $ikke ) . "\n\n";
-			$t .= "### Kommunens foreløpige syn\n\n" . ( $b['standpunkt'] ?: $ikke ) . "\n\n";
-			if ( ! empty( $b['mal'] ) ) {
-				$t .= "### Kommunens mal\n\nDokumentet «{$b['mal']}» er kommunens egen mal for ROS og DPIA.\n\n";
-			}
 		} else {
 			$t .= '- Leveranse: ' . ( $b['leveranse'] ?: $ikke ) . "\n";
 			$t .= '- Mottaker: ' . ( $b['mottaker'] ?: $ikke ) . "\n";
@@ -625,20 +602,8 @@ class SKS_Orkestrering {
 		}
 		$oppgave .= "Gi hver rådgiver et presist oppdrag. Rådgiverne ser ikke det du ser, men de får bestillingen og sakens dokumenter sammen med oppdraget. Oppdraget må si hva saken gjelder, hvilke dokumenter som er særlig relevante, og hvilke spørsmål du vil ha svar på.\n\n";
 		$oppgave .= "Kontrollørene og klarspråkrådgiveren skal ikke ha oppdrag nå. De kommer inn når utkastet er skrevet.\n\n";
-		if ( SKS_Ros::er_ros( $b ) ) {
-			$oppgave .= "Saken er en ROS og DPIA av et digitalt verktøy. Til slutt skal du skrive én samlet vurdering med et felles risikoregister. Gi oppdragene slik at rådgiverne ikke gjør det samme arbeidet:\n\n";
-			$oppgave .= "- Personvern vurderer lovligheten og risikoen for elevene: behandlingsgrunnlag, nødvendighet og forholdsmessighet, dataminimering, informasjon og rettigheter, databehandleravtalen og overføring ut av EØS.\n";
-			$oppgave .= "- Informasjonssikkerhet gjør risiko- og sårbarhetsanalysen: tilgangsstyring, innlogging, logging, sikkerhetskopi, leverandørkjeden og hva skolen gjør hvis tjenesten svikter.\n";
-			$oppgave .= "- Juss vurderer det supplerende rettsgrunnlaget i opplæringslova, reklameforbudet og andre krav i regelverket for opplæringen.\n";
-			$oppgave .= "- Skolefag vurderer det pedagogiske behovet, om verktøyet er nødvendig for formålet, og om det finnes alternativer som griper mindre inn.\n";
-			$oppgave .= "- Barns rettigheter vurderer barns beste, elevmedvirkning og hvordan elevenes syn kan hentes inn.\n\n";
-			$oppgave .= "Finnes det en nasjonal DPIA fra KS eller en vurdering fra en annen kommune blant dokumentene, skal staben bygge på den og finne det som må vurderes lokalt.\n\n";
-		}
 		if ( $godkjenne ) {
 			$oppgave .= 'Saksbehandleren ser over planen før staben settes i gang. Du kan stille saksbehandleren inntil ' . self::MAKS_SPORSMAL . " korte spørsmål i feltet «sporsmal». Spør bare om ting som har betydning for utredningen, og som ikke står i bestillingen eller dokumentene. Lag likevel en fullstendig plan ut fra det mest rimelige utgangspunktet, og skriv i arbeidsplanen hva du har forutsatt.\n\n";
-			if ( SKS_Ros::er_ros( $b ) ) {
-				$oppgave .= "Gode spørsmål i en ROS og DPIA gjelder for eksempel hvilke trinn og fag verktøyet skal brukes i, om det kobles til Feide eller andre systemer, hvilke opplysninger elever og lærere skal legge inn, og om kommunen har en signert databehandleravtale. Spør ikke om det som står i dokumentene.\n\n";
-			}
 			if ( '' !== self::dialog_tekst( $id ) ) {
 				$oppgave .= "Saksbehandleren har svart på spørsmålene dine eller kommentert den forrige planen (se «Avklaringer fra saksbehandleren» i bestillingen). Ta hensyn til det i den nye planen, og still bare nye spørsmål hvis noe fortsatt er uklart.\n\n";
 			}
@@ -904,12 +869,8 @@ class SKS_Orkestrering {
 	}
 
 	private static function steg_radgiver( $id, $rolle ) {
-		$tillegg = '';
-		if ( self::er_ros( $id ) ) {
-			$tillegg = "\n\nSaken er en ROS og DPIA av et digitalt verktøy. Hvis du finner risikoer innen ditt fagområde, avslutter du notatet med avsnittet «## Risikoer», en tabell med kolonnene Hendelse, Årsak, Konsekvens for de registrerte, S, K og Foreslåtte tiltak. S og K er sannsynlighet og konsekvens fra 1 til 4. Er det noe som må avklares med leverandøren, tar du det med i et avsnitt «## Spørsmål til leverandøren». Skriv tydelig hva du ikke har kunnet kontrollere.";
-		}
 		$deler   = self::grunnlag( $id );
-		$deler[] = array( 'text' => "\n\n## Oppdrag fra skolesjefen\n\n" . self::oppdrag_for( $id, $rolle ) . $tillegg . "\n\nSkriv notatet ditt nå." );
+		$deler[] = array( 'text' => "\n\n## Oppdrag fra skolesjefen\n\n" . self::oppdrag_for( $id, $rolle ) . "\n\nSkriv notatet ditt nå." );
 		$svar    = self::rolle( $id, $rolle, $deler, true );
 		SKS_Sak::skriv( $id, 'notater/' . $rolle . '.md', self::med_kilder( $svar ) );
 		return $svar;
@@ -1016,9 +977,6 @@ class SKS_Orkestrering {
 		// Kontrollørene bestemmes nå, når staben er endelig.
 		delete_post_meta( $id, '_sks_kontrollorer' );
 		update_post_meta( $id, '_sks_kontrollorer', self::beregn_kontrollorer( $id ) );
-		if ( self::er_ros( $id ) ) {
-			return self::steg_utkast_ros( $id );
-		}
 		$b        = SKS_Sak::bestilling( $id );
 		$oppgave  = "\n\n## Oppgaven din nå: skriv utkastet\n\n";
 		$oppgave .= 'Skriv utkastet til ' . mb_strtolower( $b['leveranse'] ) . " på grunnlag av sakens dokumenter og notatene fra staben.\n\n";
@@ -1119,85 +1077,6 @@ class SKS_Orkestrering {
 		return array( $nytt, $res[1] );
 	}
 
-	/* ------------------------------------------------------------------ */
-	/* ROS og DPIA                                                         */
-	/* ------------------------------------------------------------------ */
-
-	private static function ros_les( $id, $fil ) {
-		$tekst = SKS_Sak::les( $id, $fil );
-		$data  = $tekst ? json_decode( $tekst, true ) : null;
-		return is_array( $data ) && isset( $data['mal'] ) ? $data : null;
-	}
-
-	private static function ros_skriv( $id, $fil, array $ros, $md_fil ) {
-		SKS_Sak::skriv( $id, $fil, wp_json_encode( $ros, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
-		SKS_Sak::skriv( $id, $md_fil, SKS_Ros::render( $ros ) );
-	}
-
-	/**
-	 * Den gjeldende vurderingen som strukturerte data: den språkvaskede hvis den finnes.
-	 */
-	public static function ros_gjeldende( $id ) {
-		$klar = self::ros_les( $id, 'ros-klarsprak.json' );
-		return $klar ? $klar : self::ros_les( $id, 'ros.json' );
-	}
-
-	/**
-	 * Vurderingen i samme form som skolesjefen leverte den, til revisjon og endringer.
-	 */
-	private static function ros_som_tekst( array $ros ) {
-		$kriterier = array();
-		foreach ( $ros['kriterier'] as $k => $v ) {
-			$kriterier[] = array(
-				'kriterium'   => $k,
-				'oppfylt'     => (bool) $v['oppfylt'],
-				'begrunnelse' => $v['begrunnelse'],
-			);
-		}
-		return "===DOKUMENT===\n" . $ros['mal'] . "\n===DATA===\n" . wp_json_encode(
-			array(
-				'risikoer'           => $ros['risikoer'],
-				'kriterier'          => $kriterier,
-				'anbefaling'         => $ros['anbefaling'],
-				'leverandorsporsmal' => $ros['leverandorsporsmal'],
-				'uavklart'           => $ros['uavklart'],
-			),
-			JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
-		) . "\n";
-	}
-
-	private static function ros_oppgavetekst( $id ) {
-		$b  = SKS_Sak::bestilling( $id );
-		$t  = "DPIA-delen vurderer behandlingen fra elevens side. Risikovurderingen dekker både informasjonssikkerhet (konfidensialitet, integritet og tilgjengelighet) og personvern, og konsekvensen vurderes ut fra hva hendelsen betyr for elevene og de andre registrerte.\n\n";
-		$t .= "Hold vurderingen på et nivå som står i forhold til risikoen. Det som er lovkrav, skal med. Tiltak skal stå i forhold til risikoen, og god praksis skal ikke presenteres som krav.\n\n";
-		if ( ! empty( $b['mal'] ) ) {
-			$t .= "Kommunen har lastet opp sin egen mal, «{$b['mal']}». Bygg dokumentet etter den: bruk overskriftene og rekkefølgen i malen, og sett markørene der malen har tilsvarende tabeller eller avsnitt. Markører som ikke passer noe sted, utelater du. Tabellene legges da til sist i dokumentet.\n\n";
-		} else {
-			$t .= "Følg malen under, men tilpass den til verktøyet.\n\n";
-		}
-		$t .= "Teksten mellom tabellene skal være løpende prosa med tydelige overganger, slik reglene for formen sier. Risikoene, kriteriene og tiltakene står i tabellene, så de skal ikke gjentas som lister i teksten.\n\n";
-		$t .= "Når du bruker opplysninger fra et rådgivernotat, skal kilden følge med. Der rådgiverne er uenige eller usikre, skal det komme fram. Opplysninger du ikke har, som navnet på personvernombudet, rådet fra personvernombudet og beslutningen, lar du stå i hakeparentes. Dokumentet er et utkast, så du skal ikke skrive at verktøyet er godkjent.\n\n";
-		$t .= SKS_Ros::feltinstruks();
-		if ( empty( $b['mal'] ) ) {
-			$t .= "\n### Malen\n\n" . SKS_Ros::mal() . "\n";
-		}
-		return $t;
-	}
-
-	private static function steg_utkast_ros( $id ) {
-		$oppgave = "\n\n## Oppgaven din nå: skriv utkastet til ROS og DPIA\n\nSkriv utkastet til en samlet risiko- og sårbarhetsanalyse (ROS) og vurdering av personvernkonsekvenser (DPIA) for verktøyet, på grunnlag av sakens dokumenter og notatene fra staben.\n\n" . self::ros_oppgavetekst( $id );
-		$deler   = self::grunnlag( $id );
-		$deler[] = array( 'text' => "\n\n## Arbeidsplanen din\n\n" . SKS_Sak::les( $id, 'arbeidsplan.md' ) );
-		$deler[] = array( 'text' => "\n\n## Notatene fra staben\n" . self::notater_tekst( $id ) );
-		$deler[] = array( 'text' => $oppgave );
-		list( $svar, $ros ) = self::skolesjef_med_kontroll( $id, $deler, null, 'utkast', '', self::ros_tolker( $id, null ) );
-		if ( ! $ros ) {
-			throw new Exception( __( 'Skolesjefen leverte ikke noe utkast. Prøv steget på nytt.', 'virtuell-skolestab' ) );
-		}
-		self::ros_skriv( $id, 'ros-utkast.json', $ros, 'utkast.md' );
-		return $svar;
-	}
-
 	private static function steg_kontroll( $id, $rolle ) {
 		// Motpartsleseren skal kontrollere tallene mot kildene og trenger dokumentene.
 		$motpart = 'kontroll-motpartsleser' === $rolle;
@@ -1240,37 +1119,6 @@ class SKS_Orkestrering {
 		};
 	}
 
-	/** Tolker for ROS-svar: malteksten kontrolleres, og resultatet er den normaliserte strukturen. */
-	private static function ros_tolker( $id, $forrige, $med_data = false ) {
-		return function ( $svar, $steg ) use ( $id, $forrige, $med_data ) {
-			$data = self::ros_data_fra_svar( $id, $steg, $svar['tekst'] );
-			$ros  = SKS_Ros::normaliser( $data, $forrige );
-			return array( $ros ? $ros['mal'] : '', $med_data ? array( $ros, $data ) : $ros );
-		};
-	}
-
-	/**
-	 * Gjør et ROS-svar med delene DOKUMENT, DATA, BEHANDLING og MELDING om til ett array.
-	 * Tåler også det eldre formatet, der alt sto i én JSON.
-	 */
-	private static function ros_data_fra_svar( $id, $steg, $tekst ) {
-		self::logg_svar( $id, $steg, $tekst );
-		$deler = self::seksjoner( $tekst );
-		if ( ! isset( $deler['dokument'] ) ) {
-			return self::tolk_json_tekst( $tekst );
-		}
-		$data = isset( $deler['data'] ) ? self::tolk_json_tekst( $deler['data'] ) : array();
-		$data = is_array( $data ) ? $data : array();
-		unset( $data['dokument'] );
-		$data['dokument'] = $deler['dokument'];
-		foreach ( array( 'behandling', 'melding' ) as $k ) {
-			if ( isset( $deler[ $k ] ) ) {
-				$data[ $k ] = $deler[ $k ];
-			}
-		}
-		return $data;
-	}
-
 	private static function dokument_fra_svar( $id, $steg, array $svar ) {
 		self::logg_svar( $id, $steg, $svar['tekst'] );
 		$deler = self::seksjoner( $svar['tekst'] );
@@ -1307,45 +1155,22 @@ class SKS_Orkestrering {
 
 		$deler   = self::grunnlag( $id, false );
 		$deler[] = array( 'text' => "\n\n## Notatene fra staben\n" . self::notater_tekst( $id ) );
-		$ros     = self::er_ros( $id );
-		$forrige = $ros ? self::ros_les( $id, 'ros-utkast.json' ) : null;
-		if ( $ros && $forrige ) {
-			$deler[] = array( 'text' => "\n\n## Utkastet ditt, slik du leverte det\n\n" . self::ros_som_tekst( $forrige ) );
-		} else {
-			$deler[] = array( 'text' => "\n\n## Utkastet ditt\n\n" . SKS_Sak::les( $id, 'utkast.md' ) );
-		}
+		$deler[] = array( 'text' => "\n\n## Utkastet ditt\n\n" . SKS_Sak::les( $id, 'utkast.md' ) );
 		foreach ( $kontrollorer as $k ) {
 			$deler[] = array( 'text' => "\n\n## Innvendinger fra " . SKS_Roller::navn( $k ) . "\n\n" . SKS_Sak::les( $id, 'notater/' . $k . '.md' ) );
 		}
 
-		if ( $ros ) {
-			$oppgave .= "Rett både teksten og risikoregisteret der det trengs, og lever hele vurderingen på nytt i samme form som utkastet.\n\n";
-			$oppgave .= SKS_Ros::feltinstruks(
-				array(
-					'BEHANDLING' => 'en Markdown-liste over hva du har rettet, og hvilke innvendinger du ikke har tatt til følge, og hvorfor',
-					'MELDING'    => 'en kort melding til saksbehandleren i Markdown: hva som er levert, hvilke rådgivere som deltok, og hva saksbehandleren selv bør kontrollere, særlig opplysningene om leverandøren, lovhenvisningene og forholdene som ikke er avklart. Minn om at personvernombudet skal gi råd før verktøyet tas i bruk',
-				)
-			);
-			$deler[]  = array( 'text' => $oppgave );
-			list( $svar, $res ) = self::skolesjef_med_kontroll( $id, $deler, null, 'revisjon', $forrige ? $forrige['mal'] : '', self::ros_tolker( $id, $forrige, true ) );
-			list( $ny, $data )  = $res;
-			if ( ! $ny ) {
-				throw new Exception( __( 'Skolesjefen leverte ikke noe ferdig dokument. Prøv steget på nytt.', 'virtuell-skolestab' ) );
-			}
-			self::ros_skriv( $id, 'ros.json', $ny, 'dokument.md' );
-		} else {
-			$oppgave .= self::svarformat(
-				array(
-					'DOKUMENT'   => 'hele det ferdige dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
-					'BEHANDLING' => 'en Markdown-liste over hva du har rettet, og hvilke innvendinger du ikke har tatt til følge, og hvorfor',
-					'MELDING'    => 'en kort melding til saksbehandleren i Markdown: hva som er levert, hvilke rådgivere som deltok, og hva saksbehandleren selv bør kontrollere før saken sendes ut, særlig tall, lovhenvisninger og sitater',
-				)
-			);
-			$deler[]  = array( 'text' => $oppgave );
-			list( $svar, $res )      = self::skolesjef_med_kontroll( $id, $deler, null, 'revisjon', (string) SKS_Sak::les( $id, 'utkast.md' ), self::dokument_tolker( $id ) );
-			list( $dokument, $data ) = $res;
-			SKS_Sak::skriv( $id, 'dokument.md', $dokument );
-		}
+		$oppgave .= self::svarformat(
+			array(
+				'DOKUMENT'   => 'hele det ferdige dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
+				'BEHANDLING' => 'en Markdown-liste over hva du har rettet, og hvilke innvendinger du ikke har tatt til følge, og hvorfor',
+				'MELDING'    => 'en kort melding til saksbehandleren i Markdown: hva som er levert, hvilke rådgivere som deltok, og hva saksbehandleren selv bør kontrollere før saken sendes ut, særlig tall, lovhenvisninger og sitater',
+			)
+		);
+		$deler[]  = array( 'text' => $oppgave );
+		list( $svar, $res )      = self::skolesjef_med_kontroll( $id, $deler, null, 'revisjon', (string) SKS_Sak::les( $id, 'utkast.md' ), self::dokument_tolker( $id ) );
+		list( $dokument, $data ) = $res;
+		SKS_Sak::skriv( $id, 'dokument.md', $dokument );
 		SKS_Sak::skriv( $id, 'melding.md', trim( (string) self::forste( $data, array( 'melding', 'message' ) ) ) . "\n" );
 
 		$plan_md = (string) SKS_Sak::les( $id, 'arbeidsplan.md' );
@@ -1357,17 +1182,16 @@ class SKS_Orkestrering {
 	private static function steg_klarsprak( $id ) {
 		// Teksten skrives under markørlinjer, ikke i JSON (se seksjoner()).
 		$skjema = null;
-		$ros    = self::er_ros( $id ) ? self::ros_les( $id, 'ros.json' ) : null;
 		$deler  = array(
-			array( 'text' => 'Målform: ' . self::malform( $id ) . "\n\n## Teksten du skal gå gjennom\n\n" . ( $ros ? $ros['mal'] : SKS_Sak::les( $id, 'dokument.md' ) ) ),
+			array( 'text' => 'Målform: ' . self::malform( $id ) . "\n\n## Teksten du skal gå gjennom\n\n" . SKS_Sak::les( $id, 'dokument.md' ) ),
 			array( 'text' => "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå. Innholdet skal ikke endres.\n\n" . self::svarformat(
 				array(
 					'TEKST'     => 'hele den språkvaskede teksten i Markdown, fra tittelen til siste linje',
 					'ENDRINGER' => 'en kort Markdown-liste over endringene, der du markerer alt du er usikker på om endrer meningen',
 				)
-			) . ( $ros ? ' Teksten har markører som [[RISIKOTABELL]] alene på en linje. Der kommer tabellene inn senere, så markørene skal stå urørt der de står.' : '' ) ),
+			) ),
 		);
-		$inn = $ros ? $ros['mal'] : (string) SKS_Sak::les( $id, 'dokument.md' );
+		$inn = (string) SKS_Sak::les( $id, 'dokument.md' );
 		if ( self::ufullstendig( $inn ) ) {
 			throw new Exception( __( 'Det ferdige dokumentet er tomt eller ufullstendig, så det er ingenting å språkvaske. Kjør steget «Skolesjefen retter og ferdigstiller» på nytt først.', 'virtuell-skolestab' ) );
 		}
@@ -1398,12 +1222,7 @@ class SKS_Orkestrering {
 				$data  = array( 'endringer' => __( 'Språkvasken kunne ikke brukes, fordi klarspråkrådgiveren ikke leverte hele teksten. Dokumentet er beholdt slik skolesjefen skrev det.', 'virtuell-skolestab' ) );
 			}
 		}
-		if ( $ros ) {
-			$ros['mal'] = self::rens_markdown( $tekst );
-			self::ros_skriv( $id, 'ros-klarsprak.json', $ros, 'dokument-klarsprak.md' );
-		} else {
-			SKS_Sak::skriv( $id, 'dokument-klarsprak.md', self::rens_markdown( $tekst ) );
-		}
+		SKS_Sak::skriv( $id, 'dokument-klarsprak.md', self::rens_markdown( $tekst ) );
 		SKS_Sak::skriv( $id, 'notater/klarsprak-endringer.md', "# Endringer i språkvasken\n\n" . trim( (string) self::forste( $data, array( 'endringer', 'changes' ) ) ) . "\n" );
 		return $svar;
 	}
@@ -1421,12 +1240,6 @@ class SKS_Orkestrering {
 
 	private static function legg_til_versjon( $id, $nr, $type, $instruks, $endringer, $tekst ) {
 		SKS_Sak::skriv( $id, 'versjoner/v' . (int) $nr . '.md', $tekst );
-		if ( self::er_ros( $id ) ) {
-			$ros = self::ros_gjeldende( $id );
-			if ( $ros ) {
-				SKS_Sak::skriv( $id, 'versjoner/v' . (int) $nr . '-ros.json', wp_json_encode( $ros, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
-			}
-		}
 		$versjoner   = self::versjoner( $id );
 		$versjoner[] = array(
 			'nr'        => (int) $nr,
@@ -1512,43 +1325,25 @@ class SKS_Orkestrering {
 		$oppgave .= "Gjør endringene, og la resten av dokumentet stå som det er. Hold på kildene, og ikke finn opp nye tall, lovhenvisninger eller sitater. Hvis en endring krever opplysninger du ikke har, eller vil gjøre saken faglig uforsvarlig eller ubalansert, gjør du det du kan og sier fra i meldingen. Følg reglene for formen på dokumentet, med mindre saksbehandleren uttrykkelig ber om noe annet.\n\n";
 		$deler   = self::grunnlag( $id );
 		$deler[] = array( 'text' => "\n\n## Notatene fra staben\n" . self::notater_tekst( $id ) );
-		$ros     = self::er_ros( $id ) ? self::ros_gjeldende( $id ) : null;
-		if ( $ros ) {
-			$oppgave .= "Endre både teksten og risikoregisteret der det trengs, og lever hele vurderingen på nytt i samme form som før.\n\n" . SKS_Ros::feltinstruks(
-				array(
-					'BEHANDLING' => 'en kort Markdown-liste over endringene du har gjort',
-					'MELDING'    => 'en kort melding til saksbehandleren om endringene, og om det er noe du ikke kunne gjøre',
-				)
-			);
-			$deler[]  = array( 'text' => "\n\n## Gjeldende versjon av vurderingen (versjon {$forrige})\n\n" . self::ros_som_tekst( $ros ) );
-			$deler[]  = array( 'text' => $oppgave );
-			list( $svar, $res ) = self::skolesjef_med_kontroll( $id, $deler, null, 'endring-' . $nr, $ros['mal'], self::ros_tolker( $id, $ros, true ) );
-			list( $ny, $data )  = $res;
-			if ( ! $ny ) {
-				throw new Exception( __( 'Skolesjefen leverte ikke noe ferdig dokument. Prøv steget på nytt.', 'virtuell-skolestab' ) );
-			}
-			self::ros_skriv( $id, 'ros.json', $ny, 'dokument.md' );
+		$oppgave .= self::svarformat(
+			array(
+				'DOKUMENT'   => 'hele det endrede dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
+				'BEHANDLING' => 'en kort Markdown-liste over endringene du har gjort',
+				'MELDING'    => 'en kort melding til saksbehandleren om endringene, og om det er noe du ikke kunne gjøre',
+			)
+		);
+		$gjeldende = self::gjeldende_tekst( $id );
+		$brukbar   = ! self::ufullstendig( $gjeldende );
+		if ( ! $brukbar && '' !== trim( (string) SKS_Sak::les( $id, 'utkast.md' ) ) ) {
+			// Den gjeldende versjonen kan ikke brukes. Da bygger skolesjefen på utkastet og kontrollørenes merknader.
+			$deler[] = array( 'text' => "\n\n## Gjeldende versjon av dokumentet (versjon {$forrige})\n\nDen gjeldende versjonen er ufullstendig og kan ikke brukes. Skriv derfor hele dokumentet på nytt ut fra utkastet ditt og kontrollørenes merknader under, og gjør i tillegg endringene saksbehandleren ber om.\n\n" . self::utkast_med_merknader( $id ) );
 		} else {
-			$oppgave .= self::svarformat(
-				array(
-					'DOKUMENT'   => 'hele det endrede dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
-					'BEHANDLING' => 'en kort Markdown-liste over endringene du har gjort',
-					'MELDING'    => 'en kort melding til saksbehandleren om endringene, og om det er noe du ikke kunne gjøre',
-				)
-			);
-			$gjeldende = self::gjeldende_tekst( $id );
-			$brukbar   = ! self::ufullstendig( $gjeldende );
-			if ( ! $brukbar && '' !== trim( (string) SKS_Sak::les( $id, 'utkast.md' ) ) ) {
-				// Den gjeldende versjonen kan ikke brukes. Da bygger skolesjefen på utkastet og kontrollørenes merknader.
-				$deler[] = array( 'text' => "\n\n## Gjeldende versjon av dokumentet (versjon {$forrige})\n\nDen gjeldende versjonen er ufullstendig og kan ikke brukes. Skriv derfor hele dokumentet på nytt ut fra utkastet ditt og kontrollørenes merknader under, og gjør i tillegg endringene saksbehandleren ber om.\n\n" . self::utkast_med_merknader( $id ) );
-			} else {
-				$deler[] = array( 'text' => "\n\n## Gjeldende versjon av dokumentet (versjon {$forrige})\n\n" . $gjeldende );
-			}
-			$deler[]  = array( 'text' => $oppgave );
-			list( $svar, $res )      = self::skolesjef_med_kontroll( $id, $deler, null, 'endring-' . $nr, $brukbar ? $gjeldende : '', self::dokument_tolker( $id ) );
-			list( $dokument, $data ) = $res;
-			SKS_Sak::skriv( $id, 'dokument.md', $dokument );
+			$deler[] = array( 'text' => "\n\n## Gjeldende versjon av dokumentet (versjon {$forrige})\n\n" . $gjeldende );
 		}
+		$deler[]  = array( 'text' => $oppgave );
+		list( $svar, $res )      = self::skolesjef_med_kontroll( $id, $deler, null, 'endring-' . $nr, $brukbar ? $gjeldende : '', self::dokument_tolker( $id ) );
+		list( $dokument, $data ) = $res;
+		SKS_Sak::skriv( $id, 'dokument.md', $dokument );
 		$behandling = trim( (string) self::forste( $data, array( 'behandling', 'endringer', 'changes' ) ) );
 		$melding    = trim( (string) self::forste( $data, array( 'melding', 'message' ) ) );
 
@@ -1557,7 +1352,6 @@ class SKS_Orkestrering {
 			$svar = self::summer_bruk( $svar, $klar );
 		} else {
 			SKS_Sak::slett_fil( $id, 'dokument-klarsprak.md' );
-			SKS_Sak::slett_fil( $id, 'ros-klarsprak.json' );
 		}
 		self::legg_til_versjon( $id, $nr, 'endring', $endring['instruks'], $behandling, self::gjeldende_tekst( $id ) );
 		SKS_Sak::skriv( $id, 'melding.md', '' !== $melding ? $melding . "\n" : sprintf( __( 'Versjon %d er klar.', 'virtuell-skolestab' ), $nr ) . "\n" );
@@ -1915,13 +1709,7 @@ class SKS_Orkestrering {
 		}
 		$nr = self::neste_versjonsnummer( $id );
 		SKS_Sak::slett_fil( $id, 'dokument-klarsprak.md' );
-		SKS_Sak::slett_fil( $id, 'ros-klarsprak.json' );
-		$ros = self::er_ros( $id ) ? self::ros_les( $id, 'versjoner/v' . (int) $fra . '-ros.json' ) : null;
-		if ( $ros ) {
-			self::ros_skriv( $id, 'ros.json', $ros, 'dokument.md' );
-		} else {
-			SKS_Sak::skriv( $id, 'dokument.md', $tekst );
-		}
+		SKS_Sak::skriv( $id, 'dokument.md', $tekst );
 		self::legg_til_versjon( $id, $nr, 'gjenopprettet', sprintf( __( 'Gjenopprettet versjon %d', 'virtuell-skolestab' ), $fra ), '', $tekst );
 		SKS_Sak::skriv( $id, 'melding.md', sprintf( __( 'Versjon %1$d er en kopi av versjon %2$d.', 'virtuell-skolestab' ), $nr, $fra ) . "\n" );
 		self::steg_dokumenter( $id );
@@ -1930,7 +1718,7 @@ class SKS_Orkestrering {
 
 	/**
 	 * Markdown slik den lastes ned: sideskift blir skillelinjer, og fargemarkørene i
-	 * risikotabellene (som bare Word og blokken forstår) fjernes.
+	 * risikotabellene fra eldre ROS-saker (som bare Word og blokken forstår) fjernes.
 	 */
 	public static function md_til_nedlasting( $md ) {
 		$md = str_replace( array( "\r\n", "\r" ), "\n", (string) $md );
@@ -2006,11 +1794,19 @@ class SKS_Orkestrering {
 			SKS_Sak::slett_fil( $id, 'ut/' . $slug . '-klarsprak.docx' );
 		}
 
-		if ( self::er_ros( $id ) ) {
-			$ros = self::ros_gjeldende( $id );
-			if ( $ros ) {
-				$lag( SKS_Ros::leverandorsporsmal_dok( $ros, $b ), 'sporsmal-til-leverandoren.docx', __( 'Spørsmål til leverandøren', 'virtuell-skolestab' ), __( 'Spørsmål til leverandøren (Word)', 'virtuell-skolestab' ) );
-				$lag( SKS_Ros::uavklart_dok( $ros, $b ), 'pastander-som-ma-kontrolleres.docx', __( 'Påstander og forutsetninger som må kontrolleres', 'virtuell-skolestab' ), __( 'Påstander som må kontrolleres (Word)', 'virtuell-skolestab' ) );
+		// ROS-saker fra før versjon 1.9.0 har to ekstra Word-filer. De lages ikke lenger, men
+		// skal fortsatt kunne lastes ned når saken får en ny versjon.
+		$eldre = array(
+			'sporsmal-til-leverandoren'     => __( 'Spørsmål til leverandøren, fra før endringene (Word)', 'virtuell-skolestab' ),
+			'pastander-som-ma-kontrolleres' => __( 'Påstander som må kontrolleres, fra før endringene (Word)', 'virtuell-skolestab' ),
+		);
+		foreach ( $eldre as $navn => $etikett ) {
+			if ( SKS_Sak::finnes( $id, 'ut/' . $navn . '.docx' ) ) {
+				$filer[] = array(
+					'fil'     => 'ut/' . $navn . '.docx',
+					'md'      => 'ut/' . $navn . '.md',
+					'etikett' => $etikett,
+				);
 			}
 		}
 

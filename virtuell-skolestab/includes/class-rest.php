@@ -164,7 +164,6 @@ class SKS_Rest {
 		if ( ! SKS_Innstillinger::har_nokkel() ) {
 			return new WP_Error( 'sks_mangler_nokkel', SKS_Innstillinger::mangler_nokkel_tekst(), array( 'status' => 400 ) );
 		}
-		$ros     = SKS_Ros::SAKSTYPE === $r->get_param( 'sakstype' );
 		$samtale = SKS_Samtale::SAKSTYPE === $r->get_param( 'sakstype' );
 		$tekst   = function ( $navn, $maks ) use ( $r ) {
 			return mb_substr( sanitize_text_field( (string) $r->get_param( $navn ) ), 0, $maks );
@@ -172,21 +171,14 @@ class SKS_Rest {
 		$omrade  = function ( $navn, $maks ) use ( $r ) {
 			return mb_substr( sanitize_textarea_field( (string) $r->get_param( $navn ) ), 0, $maks );
 		};
-		$verktoy = $tekst( 'verktoy', 200 );
 		$tittel  = $tekst( 'tittel', 200 );
 		$oppdrag = $omrade( 'oppdrag', 20000 );
-		if ( $ros && '' === $tittel && '' !== $verktoy ) {
-			$tittel = sprintf( __( 'ROS og DPIA: %s', 'virtuell-skolestab' ), $verktoy );
-		}
-		if ( $ros && '' === $verktoy ) {
-			return new WP_Error( 'sks_mangler', __( 'Skriv navnet på verktøyet som skal vurderes.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
-		}
 		$forste = $samtale ? mb_substr( sanitize_textarea_field( (string) $r->get_param( 'forste' ) ), 0, SKS_Samtale::MAKS_LENGDE ) : '';
 		if ( $samtale && ( '' === $tittel || '' === trim( $forste ) ) ) {
 			return new WP_Error( 'sks_mangler', __( 'Samtalen må ha en tittel og et første spørsmål.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
 		}
 		if ( ! $samtale && ( '' === $tittel || '' === $oppdrag ) ) {
-			return new WP_Error( 'sks_mangler', $ros ? __( 'Beskriv hva verktøyet skal brukes til.', 'virtuell-skolestab' ) : __( 'Saken må ha en tittel og et oppdrag.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sks_mangler', __( 'Saken må ha en tittel og et oppdrag.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
 		}
 		if ( ! rest_sanitize_boolean( $r->get_param( 'personvern' ) ) ) {
 			return new WP_Error( 'sks_personvern', __( 'Du må bekrefte at dokumentene kan sendes til Gemini.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
@@ -201,8 +193,8 @@ class SKS_Rest {
 		$bestilling = array(
 			'tittel'     => $tittel,
 			'oppdrag'    => $oppdrag,
-			'sakstype'   => $ros ? SKS_Ros::SAKSTYPE : ( $samtale ? SKS_Samtale::SAKSTYPE : 'sak' ),
-			'leveranse'  => $ros ? SKS_Ros::LEVERANSE : ( $samtale ? '' : ( in_array( $leveranse, self::LEVERANSER, true ) ? $leveranse : 'Saksframlegg' ) ),
+			'sakstype'   => $samtale ? SKS_Samtale::SAKSTYPE : 'sak',
+			'leveranse'  => $samtale ? '' : ( in_array( $leveranse, self::LEVERANSER, true ) ? $leveranse : 'Saksframlegg' ),
 			'mottaker'   => mb_substr( sanitize_text_field( (string) $r->get_param( 'mottaker' ) ), 0, 300 ),
 			'standpunkt' => mb_substr( sanitize_textarea_field( (string) $r->get_param( 'standpunkt' ) ), 0, 10000 ),
 			'kommune'    => mb_substr( sanitize_text_field( (string) $r->get_param( 'kommune' ) ), 0, 200 ),
@@ -218,21 +210,6 @@ class SKS_Rest {
 			$bestilling['godkjenn_plan'] = false;
 			$bestilling['klarsprak']     = false;
 			$bestilling['pragmatiker']   = 'nei';
-		}
-		if ( $ros ) {
-			$type        = $tekst( 'systemtype', 100 );
-			$bestilling += array(
-				'verktoy'    => $verktoy,
-				'leverandor' => $tekst( 'leverandor', 200 ),
-				'systemtype' => in_array( $type, SKS_Ros::SYSTEMTYPER, true ) ? $type : '',
-				'brukere'    => $omrade( 'brukere', 5000 ),
-				'kjent'      => $omrade( 'kjent', 10000 ),
-				'mal'        => '',
-			);
-			$bestilling['pragmatiker'] = 'ja';
-			if ( ! $radgivere ) {
-				$bestilling['radgivere'] = array_values( array_filter( SKS_Ros::STAB, array( 'SKS_Roller', 'finnes' ) ) );
-			}
 		}
 
 		try {
@@ -263,14 +240,6 @@ class SKS_Rest {
 					'tekst' => trim( $samtaletxt ),
 					'fra'   => $fra,
 				);
-			}
-			if ( $ros && '' !== (string) $r->get_param( 'mal' ) ) {
-				$mal = sanitize_text_field( (string) $r->get_param( 'mal' ) );
-				foreach ( $filer as $f ) {
-					if ( sanitize_text_field( $f['name'] ) === $mal ) {
-						$bestilling['mal'] = $mal;
-					}
-				}
 			}
 			$id = SKS_Sak::opprett( $bestilling, $filer );
 			if ( SKS_Gjest::er_gjest() ) {

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 rm -f treg treg-sporsmal langt-notat prikker sporsmal-feil samtale-feil-juss tom-plan darlig-plan avvis-store
 feil=0
 # Rekkefølgen betyr noe: samtaletestene bruker saken fra flyt.py, og mdtest.py den siste ferdige saken.
-for t in flyt.py samtaletest.py samtaletest2.py ros-flyt.py mdtest.py samtaleflyt.py; do
+for t in flyt.py samtaletest.py samtaletest2.py mdtest.py samtaleflyt.py eldre-ros.py; do
 	echo "=== $t"
 	if ! timeout 400 python3 "$t"; then
 		echo "!!! $t feilet"
