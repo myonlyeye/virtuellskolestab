@@ -1,6 +1,6 @@
 # Virtuell skolestab
 
-En WordPress-utvidelse der en virtuell skolesjef og stab av rådgivere og kontrollører utreder og skriver saksdokumenter for oppvekstsektoren: saksframlegg, uttalelser, høringssvar, notater og ROS/DPIA av digitale verktøy. Saksbehandleren kan også drøfte et spørsmål med staben uten at det skrives noe dokument, og gjøre samtalen om til en sak etterpå.
+En WordPress-utvidelse der en virtuell skolesjef og stab av rådgivere og kontrollører utreder og skriver saksdokumenter for oppvekstsektoren: saksframlegg, uttalelser, høringssvar og notater. Saksbehandleren kan også drøfte et spørsmål med staben uten at det skrives noe dokument, og gjøre samtalen om til en sak etterpå.
 
 Skolesjefen lager en arbeidsplan og gir rådgiverne oppdrag. Rådgiverne skriver hvert sitt notat, og skolesjefen skriver utkastet. Kontrollørene leser utkastet kritisk før skolesjefen ferdigstiller dokumentet. Saksbehandleren kan be om endringer, stille staben spørsmål om arbeidet og laste ned dokumentene som Word eller Markdown.
 

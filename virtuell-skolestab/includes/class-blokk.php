@@ -69,8 +69,6 @@ class SKS_Blokk {
 			'loggInnUrl'       => wp_login_url( get_permalink() ),
 			'roller'           => $roller,
 			'leveranser'       => SKS_Rest::LEVERANSER,
-			'rosStab'          => array_values( array_filter( SKS_Ros::STAB, array( 'SKS_Roller', 'finnes' ) ) ),
-			'systemtyper'      => SKS_Ros::SYSTEMTYPER,
 			'parallelle'       => (int) $innst['parallelle'],
 			'maksRadgivere'    => (int) $innst['maks_radgivere'],
 			'maksFiler'        => (int) $innst['maks_filer'],

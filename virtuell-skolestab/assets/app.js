@@ -144,7 +144,8 @@
 				return c.trim();
 			} );
 		}
-		// En celle kan begynne med {{lav}}, {{middels}} eller {{hoy}} (fargen for risikonivået).
+		// En celle kan begynne med {{lav}}, {{middels}} eller {{hoy}}. Det er fargen for risikonivået i
+		// risikotabellene fra eldre ROS-saker, og den beholdes så de sakene fortsatt vises riktig.
 		function celle( tag, c ) {
 			var f = c.match( /^\{\{(lav|middels|hoy)\}\}/ );
 			if ( f ) {
@@ -686,7 +687,7 @@
 			return h( 'option', { value: l }, l );
 		} ) );
 
-		// Sakstype: en vanlig sak eller en ROS og DPIA av et digitalt verktøy.
+		// Sakstype: en vanlig sak eller en samtale med staben.
 		var sakstype = 'sak';
 		function typevalg( verdi, tittel, tekst ) {
 			return h( 'label', { class: 'sks-typevalg' },
@@ -728,31 +729,12 @@
 		var autoTekst = h( 'span', {}, 'La skolesjefen velge (høyst ' + K.maksRadgivere + ')' );
 		var selvTekst = h( 'span', {}, 'Velg rådgiverne selv' );
 		var radioer = h( 'div', {}, radio( 'auto', autoTekst, true ), radio( 'selv', selvTekst, false ) );
-		var radgiverHjelp = h( 'span', { class: 'sks-hjelp sks-skjult' }, 'Staben for ROS og DPIA er valgt på forhånd: personvern, informasjonssikkerhet, juss, skolefag og barns rettigheter. Du kan ta bort eller legge til rådgivere.' );
-
-		// Kommunens egen mal (bare for ROS og DPIA).
-		var malfil = null;
-		var malvelger = h( 'input', { type: 'file', accept: K.filtyper.map( function ( e ) {
-			return '.' + e;
-		} ).join( ',' ) } );
-		var malinfo = h( 'span', { class: 'sks-hjelp' }, 'Valgfritt. Uten egen mal bruker skolesjefen standardmalen for ROS og DPIA. Laster du opp kommunens egen mal, for eksempel bygd på malen fra Udir eller KS, bygger skolesjefen vurderingen etter den i stedet.' );
-		malvelger.addEventListener( 'change', function () {
-			var f = malvelger.files[ 0 ] || null;
-			var ext = f ? ( f.name.split( '.' ).pop() || '' ).toLowerCase() : '';
-			if ( f && ( K.filtyper.indexOf( ext ) === -1 || f.size > K.maksByte ) ) {
-				feilboks.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, 'Malen kan ikke brukes: ' + f.name + ( f.size > K.maksByte ? ' er større enn ' + storrelse( K.maksByte ) : ' har en filtype som ikke støttes' ) + '.' ) );
-				malvelger.value = '';
-				f = null;
-			}
-			malfil = f;
-		} );
 
 		var feilboks = h( 'div', { class: 'sks-feilboks', 'aria-live': 'polite' } );
 		var framdrift = h( 'div', { class: 'sks-framdrift sks-skjult' }, h( 'div', { class: 'sks-stolpe' }, h( 'span', {} ) ), h( 'p', {} ) );
 		var send = h( 'button', { type: 'submit', class: 'sks-knapp sks-hoved' }, 'Gi skolesjefen oppdraget' );
 		var godkjenn = h( 'input', { type: 'checkbox', name: 'godkjenn_plan', value: '1', checked: K.stoppEtterPlan } );
 		var ingress = h( 'p', { class: 'sks-ingress' } );
-		var dokHjelp = h( 'span', { class: 'sks-hjelp' } );
 
 		var pragmatiker = h( 'select', { name: 'pragmatiker' },
 			h( 'option', { value: 'auto' }, 'Når personvern eller informasjonssikkerhet er med i staben' ),
@@ -769,20 +751,6 @@
 			),
 			felt( 'Administrasjonens foreløpige standpunkt', h( 'textarea', { name: 'standpunkt', rows: '3', placeholder: 'Valgfritt' } ) )
 		);
-		var rosFelt = h( 'div', { class: 'sks-gruppe sks-skjult' },
-			h( 'div', { class: 'sks-to' },
-				felt( 'Navn på verktøyet', h( 'input', { type: 'text', name: 'verktoy', maxlength: '200', placeholder: 'For eksempel: Lesesenteret Pluss' } ) ),
-				felt( 'Leverandør', h( 'input', { type: 'text', name: 'leverandor', maxlength: '200', placeholder: 'Valgfritt' } ) )
-			),
-			felt( 'Type verktøy', h( 'select', { name: 'systemtype' }, h( 'option', { value: '' }, '– Velg –' ), K.systemtyper.map( function ( t ) {
-				return h( 'option', { value: t }, t );
-			} ) ) ),
-			felt( 'Hva skal verktøyet brukes til?', h( 'textarea', { name: 'ros_formal', rows: '4', placeholder: 'Hvilket behov i opplæringen eller administrasjonen skal verktøyet dekke?' } ) ),
-			felt( 'Hvem skal bruke det, og på hvilke trinn og fag?', h( 'textarea', { name: 'brukere', rows: '2', placeholder: 'For eksempel: elever og lærere på 5.–7. trinn i norsk og engelsk, omtrent 600 elever' } ) ),
-			felt( 'Det du vet om innlogging, integrasjoner og opplysninger', h( 'textarea', { name: 'kjent', rows: '3', placeholder: 'For eksempel: Feide-innlogging, henter klasser fra det skoleadministrative systemet, lærerne skriver tilbakemeldinger i fritekst' } ), 'Valgfritt, men jo mer staben vet, jo færre antakelser må den gjøre.' ),
-			felt( 'Kommunens foreløpige syn', h( 'textarea', { name: 'ros_syn', rows: '2', placeholder: 'Valgfritt' } ) ),
-			h( 'div', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Kommunens mal for ROS og DPIA' ), malvelger, malinfo )
-		);
 		var pragmatikerFelt = felt( 'Pragmatikeren leser utkastet', pragmatiker, 'Pragmatikeren foreslår hva som kan strykes eller forenkles, og hvor arbeidet er godt nok. Lovkrav skal alltid stå.' );
 		var samtaleFelt = h( 'div', { class: 'sks-gruppe sks-skjult' },
 			felt( 'Hva vil du drøfte?', h( 'input', { type: 'text', name: 'samtale_tittel', maxlength: '200', placeholder: 'For eksempel: Ny ordning for leksehjelp på mellomtrinnet' } ) ),
@@ -796,64 +764,47 @@
 
 		function settType( t ) {
 			sakstype = t;
-			var ros = t === 'ros-dpia';
 			var samtale = t === 'samtale';
 			sakFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
-			rosFelt.classList.toggle( 'sks-skjult', ! ros );
 			samtaleFelt.classList.toggle( 'sks-skjult', ! samtale );
 			pragmatikerFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
 			fristFelt.classList.toggle( 'sks-skjult', samtale );
 			godkjennFelt.classList.toggle( 'sks-skjult', samtale );
 			klarFelt.classList.toggle( 'sks-skjult', samtale );
-			radioer.classList.toggle( 'sks-skjult', ros );
-			radgiverHjelp.classList.toggle( 'sks-skjult', ! ros );
 			autoTekst.textContent = samtale ? 'Hele staben kan delta (skolesjefen henter inn høyst 3 per svar)' : 'La skolesjefen velge (høyst ' + K.maksRadgivere + ')';
 			selvTekst.textContent = samtale ? 'Velg hvem i staben som kan delta' : 'Velg rådgiverne selv';
 			send.textContent = samtale ? 'Start samtalen' : 'Gi skolesjefen oppdraget';
-			ingress.textContent = ros
-				? 'Beskriv verktøyet og last opp det dere har fra leverandøren. Staben vurderer personvernkonsekvensene og risikoen, og skolesjefen skriver en samlet ROS og DPIA med risikotabell, tiltaksplan og spørsmål til leverandøren. Motpartsleseren og pragmatikeren leser utkastet før det blir ferdig.'
-				: samtale
-					? 'Drøft et spørsmål med skolesjefen og staben uten at det skrives noe dokument. Skolesjefen henter inn rådgivere når spørsmålet trenger det, og du kan stille så mange oppfølgingsspørsmål du vil. Når du vet nok, kan du gjøre samtalen om til en sak.'
-					: 'Beskriv saken og last opp dokumentene. Skolesjefen lager en arbeidsplan, gir rådgiverne oppdrag og skriver dokumentet. Kontrollørene leser utkastet før det blir ferdig.';
-			dokHjelp.textContent = ros
-				? 'Ta med databehandleravtalen, personvernerklæringen, listen over underleverandører og sikkerhetsdokumentasjonen fra leverandøren. Har KS eller en annen kommune vurdert verktøyet, tar du med den vurderingen også.'
-				: '';
+			ingress.textContent = samtale
+				? 'Drøft et spørsmål med skolesjefen og staben uten at det skrives noe dokument. Skolesjefen henter inn rådgivere når spørsmålet trenger det, og du kan stille så mange oppfølgingsspørsmål du vil. Når du vet nok, kan du gjøre samtalen om til en sak.'
+				: 'Beskriv saken og last opp dokumentene. Skolesjefen lager en arbeidsplan, gir rådgiverne oppdrag og skriver dokumentet. Kontrollørene leser utkastet før det blir ferdig.';
 			var bokser = avkrysning.querySelectorAll( 'input[name=radgivere]' );
 			Array.prototype.forEach.call( bokser, function ( b ) {
-				b.checked = ros && K.rosStab.indexOf( b.value ) !== -1;
+				b.checked = false;
 			} );
-			if ( ros ) {
-				valgModus = 'selv';
-				avkrysning.classList.remove( 'sks-skjult' );
-				godkjenn.checked = true;
-			} else {
-				valgModus = 'auto';
-				skjema.querySelector( 'input[name=valgmodus][value=auto]' ).checked = true;
-				avkrysning.classList.add( 'sks-skjult' );
-				godkjenn.checked = K.stoppEtterPlan;
-			}
+			valgModus = 'auto';
+			skjema.querySelector( 'input[name=valgmodus][value=auto]' ).checked = true;
+			avkrysning.classList.add( 'sks-skjult' );
+			godkjenn.checked = K.stoppEtterPlan;
 		}
 
 		skjema.append(
-			h( 'div', { class: 'sks-typer', role: 'radiogroup', 'aria-label': 'Sakstype' },
+			// En sak som lages fra en samtale, kan bare være en vanlig sak. Da trengs ikke valget.
+			fra ? '' : h( 'div', { class: 'sks-typer', role: 'radiogroup', 'aria-label': 'Sakstype' },
 				typevalg( 'sak', 'Sak eller dokument', 'Saksframlegg, uttalelse, høringssvar eller notat' ),
-				typevalg( 'ros-dpia', 'ROS og DPIA av et digitalt verktøy', 'Risiko og personvernkonsekvenser for et digitalt program eller læremiddel' ),
-				fra ? null : typevalg( 'samtale', 'Samtal med staben', 'Drøft et spørsmål uten at det skrives noe dokument' )
+				typevalg( 'samtale', 'Samtal med staben', 'Drøft et spørsmål uten at det skrives noe dokument' )
 			),
 			fraMerknad || '',
 			ingress,
 			sakFelt,
-			rosFelt,
 			samtaleFelt,
 			h( 'div', { class: 'sks-tre' },
 				felt( 'Kommune', h( 'input', { type: 'text', name: 'kommune' } ) ),
 				fristFelt,
 				felt( 'Målform', h( 'select', { name: 'malform' }, h( 'option', { value: 'bokmål' }, 'Bokmål' ), h( 'option', { value: 'nynorsk' }, 'Nynorsk' ) ) )
 			),
-			h( 'div', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Dokumenter' ), dokHjelp, slippsone, filvelger, filliste ),
+			h( 'div', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Dokumenter' ), slippsone, filvelger, filliste ),
 			h( 'div', { class: 'sks-felt' },
 				h( 'span', { class: 'sks-etikett' }, 'Rådgivere' ),
-				radgiverHjelp,
 				radioer,
 				avkrysning
 			),
@@ -878,7 +829,6 @@
 		skjema.addEventListener( 'submit', function ( e ) {
 			e.preventDefault();
 			var inn = new FormData( skjema );
-			var ros = sakstype === 'ros-dpia';
 			var samtale = sakstype === 'samtale';
 			var verdi = function ( n ) {
 				return String( inn.get( n ) || '' ).trim();
@@ -890,13 +840,6 @@
 				}
 				if ( ! verdi( 'samtale_forste' ) ) {
 					mangler.push( 'det første spørsmålet' );
-				}
-			} else if ( ros ) {
-				if ( ! verdi( 'verktoy' ) ) {
-					mangler.push( 'navnet på verktøyet' );
-				}
-				if ( ! verdi( 'ros_formal' ) ) {
-					mangler.push( 'hva verktøyet skal brukes til' );
 				}
 			} else {
 				if ( ! verdi( 'tittel' ) ) {
@@ -918,13 +861,8 @@
 				return;
 			}
 			var filer = self.filer.slice();
-			if ( ros && malfil && ! filer.some( function ( f ) {
-				return f.name === malfil.name && f.size === malfil.size;
-			} ) ) {
-				filer.push( malfil );
-			}
 			if ( filer.length > K.maksFiler ) {
-				feilboks.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, 'Du kan laste opp høyst ' + K.maksFiler + ' filer, medregnet malen.' ) );
+				feilboks.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, 'Du kan laste opp høyst ' + K.maksFiler + ' filer.' ) );
 				return;
 			}
 			var total = filer.reduce( function ( s, f ) {
@@ -950,16 +888,6 @@
 				data.set( 'forste', verdi( 'samtale_forste' ) );
 				data.delete( 'klarsprak' );
 				data.set( 'godkjenn_plan', '0' );
-			} else if ( ros ) {
-				data.set( 'sakstype', 'ros-dpia' );
-				[ 'verktoy', 'leverandor', 'systemtype', 'brukere', 'kjent' ].forEach( function ( n ) {
-					data.set( n, verdi( n ) );
-				} );
-				data.set( 'oppdrag', verdi( 'ros_formal' ) );
-				data.set( 'standpunkt', verdi( 'ros_syn' ) );
-				if ( malfil ) {
-					data.set( 'mal', malfil.name );
-				}
 			} else {
 				[ 'tittel', 'oppdrag', 'leveranse', 'mottaker', 'standpunkt', 'pragmatiker' ].forEach( function ( n ) {
 					data.set( n, verdi( n ) );
@@ -2093,11 +2021,10 @@
 			} );
 			return h( 'div', { class: 'sks-bestilling' },
 				h( 'dl', {},
-					b.verktoy ? [ h( 'dt', {}, 'Verktøy' ), h( 'dd', {}, [ b.verktoy, b.leverandor, b.systemtype ].filter( Boolean ).join( ' · ' ) ) ] : null,
-					h( 'dt', {}, b.sakstype === 'ros-dpia' ? 'Hva verktøyet skal brukes til' : b.sakstype === 'samtale' ? 'Bakgrunn' : 'Oppdraget' ), h( 'dd', { class: 'sks-pre' }, b.oppdrag || 'Ingen' ),
+					h( 'dt', {}, b.sakstype === 'samtale' ? 'Bakgrunn' : 'Oppdraget' ), h( 'dd', { class: 'sks-pre' }, b.oppdrag || 'Ingen' ),
 					b.brukere ? [ h( 'dt', {}, 'Brukere, trinn og fag' ), h( 'dd', { class: 'sks-pre' }, b.brukere ) ] : null,
 					b.kjent ? [ h( 'dt', {}, 'Innlogging, integrasjoner og opplysninger' ), h( 'dd', { class: 'sks-pre' }, b.kjent ) ] : null,
-					b.standpunkt ? [ h( 'dt', {}, b.sakstype === 'ros-dpia' ? 'Kommunens foreløpige syn' : 'Foreløpig standpunkt' ), h( 'dd', { class: 'sks-pre' }, b.standpunkt ) ] : null,
+					b.standpunkt ? [ h( 'dt', {}, 'Foreløpig standpunkt' ), h( 'dd', { class: 'sks-pre' }, b.standpunkt ) ] : null,
 					b.mal ? [ h( 'dt', {}, 'Kommunens mal' ), h( 'dd', {}, b.mal ) ] : null,
 					b.kommune ? [ h( 'dt', {}, 'Kommune' ), h( 'dd', {}, b.kommune ) ] : null,
 					b.frist ? [ h( 'dt', {}, 'Frist og møtedato' ), h( 'dd', {}, b.frist ) ] : null,

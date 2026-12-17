@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Virtuell skolestab
  * Description:       En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren. Last opp dokumenter, gi skolesjefen et oppdrag, og la rådgiverne arbeide parallelt gjennom Gemini-API-et eller miljøene i AI Engine. Resultatet er saksframlegg og notater som Word-dokumenter.
- * Version:           1.8.0
+ * Version:           1.9.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Virtuell skolestab
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SKS_VERSJON', '1.8.0' );
+define( 'SKS_VERSJON', '1.9.0' );
 define( 'SKS_FIL', __FILE__ );
 define( 'SKS_MAPPE', plugin_dir_path( __FILE__ ) );
 define( 'SKS_URL', plugin_dir_url( __FILE__ ) );
@@ -22,7 +22,6 @@ require_once SKS_MAPPE . 'includes/class-ai-engine.php';
 require_once SKS_MAPPE . 'includes/class-motor.php';
 require_once SKS_MAPPE . 'includes/class-gjest.php';
 require_once SKS_MAPPE . 'includes/class-roller.php';
-require_once SKS_MAPPE . 'includes/class-ros.php';
 require_once SKS_MAPPE . 'includes/class-gemini.php';
 require_once SKS_MAPPE . 'includes/class-tekstuttrekk.php';
 require_once SKS_MAPPE . 'includes/class-docx.php';

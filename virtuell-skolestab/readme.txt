@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -30,18 +30,6 @@ Personvernrådgiveren vurderer om behandlingen er lovlig og hvilken risiko den g
 = Pragmatikeren =
 
 Pragmatikeren er motvekten til motpartsleseren. Pragmatikeren sorterer det som står i utkastet, i lovkrav, risikobaserte tiltak og god praksis, og foreslår hva som kan strykes eller forenkles, og hvor arbeidet er godt nok. Lovkrav skal alltid stå, og kostnader er ikke i seg selv grunn til å droppe et tiltak. Skolesjefen veier motpartsleseren og pragmatikeren mot hverandre i revisjonen.
-
-= ROS og DPIA av et digitalt verktøy =
-
-Øverst i skjemaet velger saksbehandleren mellom en vanlig sak og en ROS og DPIA av et digitalt program eller læremiddel. Da er staben valgt på forhånd (personvern, informasjonssikkerhet, juss, skolefag og barns rettigheter), stoppunktet etter arbeidsplanen er slått på, og motpartsleseren og pragmatikeren er kontrollører. Uten egen mal bruker skolesjefen standardmalen, med sammendrag, beskrivelse av behandlingen, leverandør og databehandleravtale, behov for DPIA, rettslig grunnlag, nødvendighet og forholdsmessighet, risikovurdering, tiltaksplan, restrisiko, involvering og godkjenning og forhold som ikke er avklart. Laster saksbehandleren opp kommunens egen mal, bygger skolesjefen vurderingen etter den i stedet.
-
-Skolesjefen leverer teksten og et strukturert risikoregister. Utvidelsen lager selv tabellen over DPIA-kriteriene (WP248), risikotabellene med farger etter risikonivå, risikomatrisene før og etter tiltak, tiltaksplanen og listen over forhold som ikke er avklart. Resultatet er:
-
-* vurderingen som Word-dokument, merket som utkast
-* spørsmål til leverandøren som eget Word-dokument
-* påstander og forutsetninger som må kontrolleres, som eget Word-dokument
-
-Vurderingen er et utkast. Ansvaret ligger hos kommunen som behandlingsansvarlig, og personvernombudet skal gi råd før verktøyet tas i bruk.
 
 == Installasjon ==
 
@@ -88,6 +76,11 @@ Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini
 Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
 
 == Endringer ==
+
+= 1.9.0 =
+* Sakstypen «ROS og DPIA av et digitalt verktøy» er fjernet. Skjemaet har nå bare to valg: en vanlig sak og en samtale med staben. ROS og DPIA skal lages i en egen utvidelse.
+* Rådgiverne for personvern og informasjonssikkerhet og pragmatikeren er beholdt. De kan fortsatt brukes i vanlige saker, for eksempel i et saksframlegg om et digitalt verktøy.
+* ROS-saker som ble laget før denne versjonen, kan fortsatt åpnes og lastes ned, med fargene i risikotabellene. Ber du om en endring i en slik sak, behandler skolesjefen vurderingen som et vanlig dokument. Risikoregisteret lages ikke på nytt, og spørsmålene til leverandøren og påstandene som må kontrolleres, blir ikke oppdatert. De filene du allerede har, kan fortsatt lastes ned, merket «fra før endringene».
 
 = 1.8.0 =
 * Ny sakstype: Samtal med staben. Saksbehandleren drøfter et spørsmål med skolesjefen og staben uten at det skrives noe dokument, og samtalen kan gå fram og tilbake så lenge saksbehandleren vil.

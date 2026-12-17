@@ -8,7 +8,7 @@ Når du tar en ny beslutning, legger du den til nederst med neste nummer. Endrer
 
 ## Sakens livsløp og hvor ting ligger
 
-Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak`, `ros-dpia` eller `samtale`.
+Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak` eller `samtale`. Saker fra før 1.9.0 kan også ha `ros-dpia` (se B23).
 
 Etter det driver nettleseren saken framover (se B5). `tilstand()` i `class-rest.php` regner ut alt nettleseren trenger, også hvilke steg som kan startes (`neste`). Nettleseren starter hvert steg med `POST /saker/{id}/kjor`, og `SKS_Orkestrering::kjor()` sender det videre til riktig `steg_*`-funksjon.
 
@@ -35,7 +35,7 @@ Sakens mappe ligger under `uploads/virtuell-skolestab/`, eller under `SKS_LAGRIN
 - `kilder/`: de opplastede filene og teksten som er hentet ut av dem (`<fil>.txt`).
 - `arbeidsplan.md`, `utkast.md` og `dokument.md`: skolesjefens plan, utkast og ferdige dokument.
 - `notater/`: ett notat per rådgiver og kontrollør, klarspråkendringene og innspillene i samtaler (`samtale-<nr>-<rolle>.md`).
-- `versjoner/`: hver versjon av dokumentet (`vN.md`, og for ROS-saker `vN-ros.json`).
+- `versjoner/`: hver versjon av dokumentet (`vN.md`). ROS-saker fra før 1.9.0 har også `vN-ros.json`, som ikke lenger brukes.
 - `ut/`: Word- og Markdown-filene til nedlasting.
 - `logg/`: de rå svarene fra modellene. Det første stedet å lete når noe går galt.
 
@@ -142,7 +142,7 @@ Spør brukeren før dette gjøres.
 
 ## B10. Lange tekster skrives med markørlinjer og ikke i JSON
 
-**Beslutning.** Modellene leverer dokumenter og lange tekster som Markdown under markørlinjer (`===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===`, `===TEKST===`, `===ENDRINGER===`, `===STAB===`). Bare korte, strukturerte opplysninger skrives som JSON i en egen del, for eksempel `===DATA===` for ROS-tabellene og `===STAB===` i samtalen. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Svar i det gamle JSON-formatet tolkes fortsatt (1.6.3).
+**Beslutning.** Modellene leverer dokumenter og lange tekster som Markdown under markørlinjer (`===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===`, `===TEKST===`, `===ENDRINGER===`, `===STAB===`). Bare korte, strukturerte opplysninger skrives som JSON i en egen del, for eksempel `===STAB===` i samtalen. `===DATA===` ble brukt til ROS-tabellene til 1.9.0. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Svar i det gamle JSON-formatet tolkes fortsatt (1.6.3).
 
 **Hvorfor.** Brukeren fikk et ferdig dokument som bare inneholdt «...». Loggen viste at revisjonen hadde svart med `{"dokument": "...", "behandling": "...", "melding": "..."}`. Modellen ga opp når et langt dokument skulle pakkes inn i et JSON-felt, og leverte skjelettet i stedet.
 
@@ -157,7 +157,7 @@ Andre steder i arbeidsgangen gjelder dette:
 
 ## B11. Kontrollørene, og når pragmatikeren er med
 
-**Beslutning.** Motpartsleseren og den folkevalgte leser alltid utkastet. Pragmatikeren (1.5.0) kan velges i skjemaet med «auto», «ja» eller «nei». Med «auto» blir han med når personvern eller informasjonssikkerhet er med i planen. I ROS-saker er han alltid med. Hvilke kontrollører en sak har, låses i `_sks_kontrollorer` når utkastet skrives, og eldre saker uten verdien regnes som «nei».
+**Beslutning.** Motpartsleseren og den folkevalgte leser alltid utkastet. Pragmatikeren (1.5.0) kan velges i skjemaet med «auto», «ja» eller «nei». Med «auto» blir han med når personvern eller informasjonssikkerhet er med i planen. I ROS-saker var han alltid med, til sakstypen ble fjernet i 1.9.0 (B23). Hvilke kontrollører en sak har, låses i `_sks_kontrollorer` når utkastet skrives, og eldre saker uten verdien regnes som «nei».
 
 **Hvorfor.** Personvern- og sikkerhetsrådgiverne har en tendens til å foreslå flere tiltak enn saken trenger. Pragmatikeren deler tiltakene i lovkrav, risikobaserte tiltak (personvernforordningen artikkel 24, 25 og 32) og god praksis, og sier hva som kan strykes, forenkles eller er godt nok. Han skal ikke stryke et tiltak bare fordi det koster. I revisjonen veier skolesjefen motpartsleseren mot pragmatikeren.
 
@@ -174,6 +174,8 @@ Andre steder i arbeidsgangen gjelder dette:
 **Hvorfor.** Tabeller som modellen skriver selv, blir ujevne, og numrene stemmer ikke med rekkefølgen. Med data og maler blir de like hver gang. Mangler et felt i et nytt svar, beholdes verdien fra forrige versjon (`normaliser()`).
 
 **Det brukeren har bestemt.** Brukerens egen app, «ROS og DPIA for skolen», var inspirasjon og ikke fasit. Malen i `class-ros.php` er standard så lenge saksbehandleren ikke laster opp en egen mal (1.6.0). Eksporten til appen ble fjernet i 1.6.0 fordi brukeren mente den var unødvendig.
+
+**Endret i 1.9.0.** Hele sakstypen er fjernet, også `class-ros.php`. Se B23.
 
 ## B14. Vurderinger skrives i prosa
 
@@ -276,6 +278,21 @@ Et spørsmål direkte til en rådgiver eller kontrollør er ett steg, `samtale:N
 - Endrer du en overskrift i en instruks, må attrappen endres tilsvarende.
 - Testene skriver ut det de sjekker, og de fleste har ingen `assert`.
 - Utvidelsen er bare testet mot attrappen i dette miljøet. Endringer i hvordan modellene kalles, må prøves mot en ekte modell før de tas i bruk.
+
+## B23. ROS og DPIA er flyttet ut av utvidelsen
+
+**Beslutning.** Sakstypen ROS og DPIA (B13) ble fjernet i 1.9.0. Skjemaet har bare «Sak eller dokument» og «Samtal med staben». `class-ros.php`, ROS-grenene i orkestreringen, ROS-feltene i REST-ruten og skjemaet, ROS-svarene i modell-attrappen og ROS-testene er tatt bort. Rådgiverne for personvern og informasjonssikkerhet og pragmatikeren er beholdt, fordi de også brukes i vanlige saker.
+
+**Hvorfor.** Brukeren mente sakstypen var overflødig her og skal lage ROS og DPIA i en egen utvidelse. Ikke legg den inn igjen.
+
+**Saker fra før 1.9.0.** Eldre ROS-saker har fortsatt `sakstype` lik `ros-dpia` i bestillingen, og de behandles som vanlige saker. En endring skriver om `dokument.md` som et vanlig dokument, og risikoregisteret i `ros.json` blir ikke brukt. To ting er beholdt for at sakene skal virke som før:
+
+- Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellcellene tolkes fortsatt i `app.js` og `class-docx.php` og fjernes i Markdown-filene (`md_til_nedlasting()`).
+- `steg_dokumenter()` tar med de eksisterende filene `sporsmal-til-leverandoren.docx` og `pastander-som-ma-kontrolleres.docx` i nedlastingslisten, merket «fra før endringene». Uten dette ville de forsvinne fra listen ved første endring, fordi listen bygges på nytt.
+
+`tests/eldre-ros.py` gjør en ferdig sak om til en ROS-sak slik de så ut (`tests/gjor-til-eldre-ros.php`), og sjekker at den kan åpnes, endres, gjenopprettes og lastes ned. `tests/ui-uten-ros.py` sjekker skjemaet og fargene i nettleseren.
+
+**Vurdert.** Å fjerne fargemarkørene også. Da ville tabellene i gamle saker vist `{{hoy}}` som tekst. Det koster bare noen få linjer å beholde dem.
 
 ## Åpne spørsmål
 
