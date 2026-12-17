@@ -12,7 +12,7 @@ Kjør `bin/pakk.sh` og last opp zip-filen fra `dist/` under Utvidelser → Legg 
 
 ## Utvikle og teste
 
-Se `CLAUDE.md` for hvordan utvidelsen er bygd opp, og `tests/` for testmiljøet:
+Se `CLAUDE.md` for hvordan utvidelsen er bygd opp, `docs/beslutninger.md` for hvorfor den er bygd slik, og `tests/` for testmiljøet:
 
 ```bash
 tests/oppsett.sh && tests/start.sh && tests/kjor-tester.sh

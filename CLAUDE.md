@@ -14,10 +14,15 @@ All tekst skrives på norsk bokmål som er tenkt på norsk og ikke oversatt fra 
 - Navn på klasser, funksjoner, variabler, CSS-klasser og REST-ruter er norske (`steg_utkast`, `kontrollorer`, `sks-samtale`). Bruk ikke æ, ø og å i identifikatorer (`radgiver`, `sporsmal`, `oppfolging`). Hold fast ved dette.
 - Endringsloggen i `virtuell-skolestab/readme.txt` skrives for brukeren, ikke for utviklere.
 
+## Les beslutningsloggen
+
+`docs/beslutninger.md` forklarer hvorfor utvidelsen er bygd slik den er, hva som er prøvd før, og hva brukeren har bestemt. Les den før større endringer, og særlig før du forenkler noe som ser unødvendig komplisert ut. Når du tar en ny beslutning som en senere utvikler bør kjenne til, legger du den til der.
+
 ## Mappene
 
 - `virtuell-skolestab/` er selve utvidelsen. Det er bare denne mappen som lastes opp til WordPress.
 - `tests/` er testmiljøet: en falsk modelltjener, oppsett av et lokalt WordPress og testskriptene.
+- `docs/` har beslutningsloggen.
 - `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting.
 
 ## Slik er utvidelsen bygd opp
