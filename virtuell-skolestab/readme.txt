@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -76,6 +76,13 @@ Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini
 Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
 
 == Endringer ==
+
+= 1.9.1 =
+* Det ferdige dokumentet skal ikke lenger vise til de virtuelle rådgiverne, for eksempel med «skolefaglig rådgiver har pekt på». Skolesjefen skriver vurderingene som kommunens egne og viser til lover, tall og saksdokumenter som kilder. Usikkerhet og faglig tvil skal fortsatt komme fram, men som spørsmål i saken.
+* Virkelige instanser som har uttalt seg i sakens dokumenter, som PPT eller statsforvalteren, nevnes som før.
+* Utvidelsen leter etter setninger som likevel viser til staben, og ber skolesjefen skrive dem om. Står noen igjen i det ferdige dokumentet, får du beskjed om hvilke i meldingen fra skolesjefen.
+* Ber du om en endring i en eldre sak, blir skolesjefen samtidig bedt om å skrive om slike setninger der. Derfor kan sammenligningen mellom versjonene vise litt mer enn det du ba om.
+* Rådgiverne nevnes fortsatt i arbeidsplanen, notatene, meldingene og samtalene, som bare er til internt bruk.
 
 = 1.9.0 =
 * Sakstypen «ROS og DPIA av et digitalt verktøy» er fjernet. Skjemaet har nå bare to valg: en vanlig sak og en samtale med staben. ROS og DPIA skal lages i en egen utvidelse.

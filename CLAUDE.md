@@ -56,6 +56,7 @@ Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som
 - Modellene velges bare i AI Engine. Skolesjefen og rådgiverne har hvert sitt tenkenivå.
 - Sakstypen ROS og DPIA (`ros-dpia`) ble fjernet i versjon 1.9.0 og skal lages i en egen utvidelse. Ikke legg den inn igjen. ROS-saker fra før det åpnes som vanlige saker. Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellene og de to ekstra Word-filene i `steg_dokumenter()` er beholdt for de sakene, og `tests/eldre-ros.py` tester dem.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
+- Dokumentet som skal ut, skal ikke vise til de virtuelle rådgiverne eller kontrollørene. Vurderingene står som kommunens egne. Regelen ligger i `avsenderregel()`, og `stabsomtale()` finner setninger som bryter den (B24).
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).
 
@@ -81,6 +82,7 @@ Modell-attrappen kjenner igjen stegene på overskriftene i instruksene, for ekse
 - `langt-notat` gir et langt rådgivernotat.
 - `sporsmal-feil` og `samtale-feil-juss` gir tomme svar.
 - `tom-plan` og `darlig-plan` gir en mangelfull arbeidsplan.
+- `nevner-radgivere` gjør at skolesjefen viser til rådgiverne i dokumentet.
 - `avvis-store` gjør at modellen avviser `store`.
 - `claude-uten-effort` gjør at Claude-attrappen avviser `effort`.
 

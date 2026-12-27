@@ -294,6 +294,22 @@ Et spørsmål direkte til en rådgiver eller kontrollør er ett steg, `samtale:N
 
 **Vurdert.** Å fjerne fargemarkørene også. Da ville tabellene i gamle saker vist `{{hoy}}` som tekst. Det koster bare noen få linjer å beholde dem.
 
+## B24. Dokumentet viser ikke til den virtuelle staben
+
+**Beslutning.** Dokumentet som skal ut, nevner ikke rådgiverne, kontrollørene eller notatene deres (1.9.1). Vurderingene står som kommunens egne. Regelen ligger i `SKS_Roller::avsenderregel()` og er med i de felles reglene for alle i staben. Den gjelder bare dokumentet. I arbeidsplanen, notatene, meldingene og samtalene nevnes rådgiverne som før.
+
+**Hvorfor.** Brukeren fant setninger som «juridisk rådgiver anbefaler» i ferdige saker. Rådgiverne er virtuelle, og leseren ville trodd at virkelige fagpersoner hadde uttalt seg. Årsaken var instruksen for utkastet, som sa at det skulle komme fram hvor rådgiverne var uenige eller usikre.
+
+**Detaljer som må bestå.**
+
+- Usikkerhet skal fortsatt komme fram, men som et spørsmål i saken. Regelen må ikke føre til at tvil blir borte.
+- Skolesjefen skal ikke bytte ut rådgiverne med andre oppdiktede avsendere, som «kommunens jurist». Virkelige instanser i sakens dokumenter skal nevnes.
+- Kilden er loven, statistikken eller saksdokumentet, aldri notatet.
+
+**Kontrollen.** Modellene følger ikke alltid en slik regel. `SKS_Roller::stabsomtale()` leter derfor etter setninger som ser ut til å vise til staben. Revisjonen, endringene og språkvasken får setningene med beskjed om å skrive dem om. Står noen igjen til slutt, legger `merk_stabsomtale()` dem i meldingen til saksbehandleren.
+
+**Vurdert.** Å bytte ut setningene automatisk eller stoppe saken. En sak kan handle om virkelige rådgivere, for eksempel på ungdomsskolen, så kontrollen sier bare fra. Et eget nytt forsøk ble også valgt bort, fordi det ville krevd at hele dokumentet ble skrevet en gang til.
+
 ## Åpne spørsmål
 
 - Arbeidsplanen bruker fortsatt JSON for hele svaret, og en ulesbar plan sender staben videre med reserverådgivere (B9). Det er foreslått å endre begge deler, men brukeren har ikke tatt stilling til det.
