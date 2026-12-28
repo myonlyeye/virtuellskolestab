@@ -180,7 +180,7 @@ class SKS_Docx {
 		);
 	}
 
-	/** Farger for cellemarkørene {{lav}}, {{middels}} og {{hoy}} (risikonivå). */
+	/** Farger for cellemarkørene {{lav}}, {{middels}} og {{hoy}} (risikonivå i eldre ROS-saker). */
 	const FARGER = array(
 		'lav'     => 'CFE8D5',
 		'middels' => 'FCE7B0',

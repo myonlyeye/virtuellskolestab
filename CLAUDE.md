@@ -1,6 +1,6 @@
 # Virtuell skolestab
 
-En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar, notater og ROS/DPIA av digitale verktøy. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
+En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar og notater. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
 
 Brukeren er fagperson i oppvekstsektoren og ikke utvikler. Forklar endringer i vanlig språk. Si tydelig fra om noe er usikkert eller ikke testet.
 
@@ -18,12 +18,17 @@ All tekst skrives på norsk bokmål som er tenkt på norsk og ikke oversatt fra 
 
 `docs/beslutninger.md` forklarer hvorfor utvidelsen er bygd slik den er, hva som er prøvd før, og hva brukeren har bestemt. Les den før større endringer, og særlig før du forenkler noe som ser unødvendig komplisert ut. Når du tar en ny beslutning som en senere utvikler bør kjenne til, legger du den til der.
 
+## Flere tråder samtidig
+
+Hent alltid de andre grenene (`git fetch origin`) og se etter åpne pull requests før du begynner. I desember 2026 fjernet to tråder den samme sakstypen hver for seg, og begge kalte resultatet 1.9.0.
+
 ## Mappene
 
 - `virtuell-skolestab/` er selve utvidelsen. Det er bare denne mappen som lastes opp til WordPress.
+- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malen og filene i `references/` som gjelder roller og skriveregler, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B25 i beslutningsloggen). Oppdrag på e-post finnes bare her (B26).
 - `tests/` er testmiljøet: en falsk modelltjener, oppsett av et lokalt WordPress og testskriptene.
 - `docs/` har beslutningsloggen.
-- `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting.
+- `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting. `bin/pakk-claude.sh` lager pakken til Claude.
 
 ## Slik er utvidelsen bygd opp
 
@@ -33,7 +38,6 @@ Filene i `virtuell-skolestab/includes/`:
 - `class-rest.php` har REST-rutene under `virtuell-skolestab/v1`. `tilstand()` er alt nettleseren får vite om en sak.
 - `class-sak.php` lagrer sakene som en privat posttype, `sks_sak`. Filene til hver sak ligger i en egen mappe under `uploads/virtuell-skolestab/`, med undermappene `kilder`, `notater`, `ut`, `logg` og `versjoner`.
 - `class-samtale.php` håndterer spørsmål til staben i ferdige saker og sakstypen `samtale`.
-- `class-ros.php` håndterer sakstypen `ros-dpia`: kriteriene, risikotabellen, matrisen, tiltaksplanen og malen.
 - `class-roller.php`, `roller-data.php` og `roller-tillegg.php` inneholder skolesjefen, rådgiverne og kontrollørene med instruksene sine. Felles skriveregler står i `felles_regler()` og `formregel()`.
 - `class-motor.php`, `class-ai-engine.php` og `class-gemini.php` står for modellkallene. Alt går gjennom oppsettet i AI Engine, og utvidelsen har ingen egne API-nøkler. Google-miljøer kalles direkte med Gemini-API-et, alltid med `store: false`. Claude får adaptiv tenkning og `output_config.effort` gjennom filteret `mwai_anthropic_body`. Hvis modellen avviser det, gjøres kallet på nytt uten filteret.
 - `class-docx.php` lager Word-filene, `class-tekstuttrekk.php` henter tekst ut av opplastede filer, og `class-gjest.php` styrer gjestetilgangen.
@@ -53,10 +57,11 @@ Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som
 
 ## Det brukeren har bestemt
 
-- Grensesnittet skal ikke vise kostnader, ha sideoverskrift eller ha eksport til ROS-appen.
+- Grensesnittet skal ikke vise kostnader eller ha sideoverskrift.
 - Modellene velges bare i AI Engine. Skolesjefen og rådgiverne har hvert sitt tenkenivå.
-- ROS/DPIA-malen i `class-ros.php` er standard, så lenge brukeren ikke laster opp en egen mal.
+- Sakstypen ROS og DPIA (`ros-dpia`) ble fjernet i versjon 1.9.0 og skal lages i en egen utvidelse. Ikke legg den inn igjen. ROS-saker fra før det åpnes som vanlige saker. Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellene og de to ekstra Word-filene i `steg_dokumenter()` er beholdt for de sakene, og `tests/eldre-ros.py` tester dem.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
+- Dokumentet som skal ut, skal ikke vise til de virtuelle rådgiverne eller kontrollørene. Vurderingene står som kommunens egne. Regelen ligger i `avsenderregel()`, og `stabsomtale()` finner setninger som bryter den (B24).
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).
 
@@ -82,8 +87,11 @@ Modell-attrappen kjenner igjen stegene på overskriftene i instruksene, for ekse
 - `langt-notat` gir et langt rådgivernotat.
 - `sporsmal-feil` og `samtale-feil-juss` gir tomme svar.
 - `tom-plan` og `darlig-plan` gir en mangelfull arbeidsplan.
+- `nevner-radgivere` gjør at skolesjefen viser til rådgiverne i dokumentet.
 - `avvis-store` gjør at modellen avviser `store`.
 - `claude-uten-effort` gjør at Claude-attrappen avviser `effort`.
+
+`python3 tests/claude-utvidelse/test.py` kontrollerer at Claude-utvidelsen er oppdatert og gir de samme dokumentene som WordPress-utvidelsen. Den trenger ikke testnettstedet.
 
 Når du legger til en funksjon, skal du lage en test for den på samme måte, og helst også en test i nettleseren.
 
@@ -92,7 +100,8 @@ Når du legger til en funksjon, skal du lage en test for den på samme måte, og
 1. Øk versjonsnummeret i `virtuell-skolestab/virtuell-skolestab.php`, både i `Version:` og i `SKS_VERSJON`, og i `Stable tag` i `readme.txt`.
 2. Skriv en ny del i endringsloggen i `readme.txt`.
 3. Kjør `php -l` på PHP-filene, `node --check virtuell-skolestab/assets/app.js` og testene.
-4. Lag pakken med `bin/pakk.sh`. Brukeren laster den opp i WordPress under Utvidelser → Legg til ny → Last opp, og velger å erstatte den gamle versjonen.
+4. Øk versjonsnummeret i `claude-utvidelse/virtuell-skolestab/.claude-plugin/plugin.json`, kjør `php bin/bygg-claude-utvidelse.php`, og ta stilling til om ferdighetene i Claude-utvidelsen må endres på samme måte.
+5. Lag pakken med `bin/pakk.sh`. Brukeren laster den opp i WordPress under Utvidelser → Legg til ny → Last opp, og velger å erstatte den gamle versjonen.
 
 ## Forslag som ikke er avgjort
 

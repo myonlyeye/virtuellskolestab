@@ -8,7 +8,7 @@ Når du tar en ny beslutning, legger du den til nederst med neste nummer. Endrer
 
 ## Sakens livsløp og hvor ting ligger
 
-Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak`, `ros-dpia` eller `samtale`.
+Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak` eller `samtale`. Saker fra før 1.9.0 kan også ha `ros-dpia` (se B23).
 
 Etter det driver nettleseren saken framover (se B5). `tilstand()` i `class-rest.php` regner ut alt nettleseren trenger, også hvilke steg som kan startes (`neste`). Nettleseren starter hvert steg med `POST /saker/{id}/kjor`, og `SKS_Orkestrering::kjor()` sender det videre til riktig `steg_*`-funksjon.
 
@@ -35,7 +35,7 @@ Sakens mappe ligger under `uploads/virtuell-skolestab/`, eller under `SKS_LAGRIN
 - `kilder/`: de opplastede filene og teksten som er hentet ut av dem (`<fil>.txt`).
 - `arbeidsplan.md`, `utkast.md` og `dokument.md`: skolesjefens plan, utkast og ferdige dokument.
 - `notater/`: ett notat per rådgiver og kontrollør, klarspråkendringene og innspillene i samtaler (`samtale-<nr>-<rolle>.md`).
-- `versjoner/`: hver versjon av dokumentet (`vN.md`, og for ROS-saker `vN-ros.json`).
+- `versjoner/`: hver versjon av dokumentet (`vN.md`). ROS-saker fra før 1.9.0 har også `vN-ros.json`, som ikke lenger brukes.
 - `ut/`: Word- og Markdown-filene til nedlasting.
 - `logg/`: de rå svarene fra modellene. Det første stedet å lete når noe går galt.
 
@@ -142,7 +142,7 @@ Spør brukeren før dette gjøres.
 
 ## B10. Lange tekster skrives med markørlinjer og ikke i JSON
 
-**Beslutning.** Modellene leverer dokumenter og lange tekster som Markdown under markørlinjer (`===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===`, `===TEKST===`, `===ENDRINGER===`, `===STAB===`). Bare korte, strukturerte opplysninger skrives som JSON i en egen del, for eksempel `===DATA===` for ROS-tabellene og `===STAB===` i samtalen. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Svar i det gamle JSON-formatet tolkes fortsatt (1.6.3).
+**Beslutning.** Modellene leverer dokumenter og lange tekster som Markdown under markørlinjer (`===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===`, `===TEKST===`, `===ENDRINGER===`, `===STAB===`). Bare korte, strukturerte opplysninger skrives som JSON i en egen del, for eksempel `===STAB===` i samtalen. `===DATA===` ble brukt til ROS-tabellene til 1.9.0. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Svar i det gamle JSON-formatet tolkes fortsatt (1.6.3).
 
 **Hvorfor.** Brukeren fikk et ferdig dokument som bare inneholdt «...». Loggen viste at revisjonen hadde svart med `{"dokument": "...", "behandling": "...", "melding": "..."}`. Modellen ga opp når et langt dokument skulle pakkes inn i et JSON-felt, og leverte skjelettet i stedet.
 
@@ -157,7 +157,7 @@ Andre steder i arbeidsgangen gjelder dette:
 
 ## B11. Kontrollørene, og når pragmatikeren er med
 
-**Beslutning.** Motpartsleseren og den folkevalgte leser alltid utkastet. Pragmatikeren (1.5.0) kan velges i skjemaet med «auto», «ja» eller «nei». Med «auto» blir han med når personvern eller informasjonssikkerhet er med i planen. I ROS-saker er han alltid med. Hvilke kontrollører en sak har, låses i `_sks_kontrollorer` når utkastet skrives, og eldre saker uten verdien regnes som «nei».
+**Beslutning.** Motpartsleseren og den folkevalgte leser alltid utkastet. Pragmatikeren (1.5.0) kan velges i skjemaet med «auto», «ja» eller «nei». Med «auto» blir han med når personvern eller informasjonssikkerhet er med i planen. I ROS-saker var han alltid med, til sakstypen ble fjernet i 1.9.0 (B23). Hvilke kontrollører en sak har, låses i `_sks_kontrollorer` når utkastet skrives, og eldre saker uten verdien regnes som «nei».
 
 **Hvorfor.** Personvern- og sikkerhetsrådgiverne har en tendens til å foreslå flere tiltak enn saken trenger. Pragmatikeren deler tiltakene i lovkrav, risikobaserte tiltak (personvernforordningen artikkel 24, 25 og 32) og god praksis, og sier hva som kan strykes, forenkles eller er godt nok. Han skal ikke stryke et tiltak bare fordi det koster. I revisjonen veier skolesjefen motpartsleseren mot pragmatikeren.
 
@@ -174,6 +174,8 @@ Andre steder i arbeidsgangen gjelder dette:
 **Hvorfor.** Tabeller som modellen skriver selv, blir ujevne, og numrene stemmer ikke med rekkefølgen. Med data og maler blir de like hver gang. Mangler et felt i et nytt svar, beholdes verdien fra forrige versjon (`normaliser()`).
 
 **Det brukeren har bestemt.** Brukerens egen app, «ROS og DPIA for skolen», var inspirasjon og ikke fasit. Malen i `class-ros.php` er standard så lenge saksbehandleren ikke laster opp en egen mal (1.6.0). Eksporten til appen ble fjernet i 1.6.0 fordi brukeren mente den var unødvendig.
+
+**Endret i 1.9.0.** Hele sakstypen er fjernet, også `class-ros.php`. Se B23.
 
 ## B14. Vurderinger skrives i prosa
 
@@ -276,6 +278,70 @@ Et spørsmål direkte til en rådgiver eller kontrollør er ett steg, `samtale:N
 - Endrer du en overskrift i en instruks, må attrappen endres tilsvarende.
 - Testene skriver ut det de sjekker, og de fleste har ingen `assert`.
 - Utvidelsen er bare testet mot attrappen i dette miljøet. Endringer i hvordan modellene kalles, må prøves mot en ekte modell før de tas i bruk.
+
+## B23. ROS og DPIA er flyttet ut av utvidelsen
+
+**Beslutning.** Sakstypen ROS og DPIA (B13) ble fjernet i 1.9.0. Skjemaet har bare «Sak eller dokument» og «Samtal med staben». `class-ros.php`, ROS-grenene i orkestreringen, ROS-feltene i REST-ruten og skjemaet, ROS-svarene i modell-attrappen og ROS-testene er tatt bort. Rådgiverne for personvern og informasjonssikkerhet og pragmatikeren er beholdt, fordi de også brukes i vanlige saker.
+
+**Hvorfor.** Brukeren mente sakstypen var overflødig her og skal lage ROS og DPIA i en egen utvidelse. Ikke legg den inn igjen.
+
+**Saker fra før 1.9.0.** Eldre ROS-saker har fortsatt `sakstype` lik `ros-dpia` i bestillingen, og de behandles som vanlige saker. En endring skriver om `dokument.md` som et vanlig dokument, og risikoregisteret i `ros.json` blir ikke brukt. To ting er beholdt for at sakene skal virke som før:
+
+- Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellcellene tolkes fortsatt i `app.js` og `class-docx.php` og fjernes i Markdown-filene (`md_til_nedlasting()`).
+- `steg_dokumenter()` tar med de eksisterende filene `sporsmal-til-leverandoren.docx` og `pastander-som-ma-kontrolleres.docx` i nedlastingslisten, merket «fra før endringene». Uten dette ville de forsvinne fra listen ved første endring, fordi listen bygges på nytt.
+
+`tests/eldre-ros.py` gjør en ferdig sak om til en ROS-sak slik de så ut (`tests/gjor-til-eldre-ros.php`), og sjekker at den kan åpnes, endres, gjenopprettes og lastes ned. `tests/ui-uten-ros.py` sjekker skjemaet og fargene i nettleseren.
+
+**Vurdert.** Å fjerne fargemarkørene også. Da ville tabellene i gamle saker vist `{{hoy}}` som tekst. Det koster bare noen få linjer å beholde dem.
+
+## B24. Dokumentet viser ikke til den virtuelle staben
+
+**Beslutning.** Dokumentet som skal ut, nevner ikke rådgiverne, kontrollørene eller notatene deres (1.9.1). Vurderingene står som kommunens egne. Regelen ligger i `SKS_Roller::avsenderregel()` og er med i de felles reglene for alle i staben. Den gjelder bare dokumentet. I arbeidsplanen, notatene, meldingene og samtalene nevnes rådgiverne som før.
+
+**Hvorfor.** Brukeren fant setninger som «juridisk rådgiver anbefaler» i ferdige saker. Rådgiverne er virtuelle, og leseren ville trodd at virkelige fagpersoner hadde uttalt seg. Årsaken var instruksen for utkastet, som sa at det skulle komme fram hvor rådgiverne var uenige eller usikre.
+
+**Detaljer som må bestå.**
+
+- Usikkerhet skal fortsatt komme fram, men som et spørsmål i saken. Regelen må ikke føre til at tvil blir borte.
+- Skolesjefen skal ikke bytte ut rådgiverne med andre oppdiktede avsendere, som «kommunens jurist». Virkelige instanser i sakens dokumenter skal nevnes.
+- Kilden er loven, statistikken eller saksdokumentet, aldri notatet.
+
+**Kontrollen.** Modellene følger ikke alltid en slik regel. `SKS_Roller::stabsomtale()` leter derfor etter setninger som ser ut til å vise til staben. Revisjonen, endringene og språkvasken får setningene med beskjed om å skrive dem om. Står noen igjen til slutt, legger `merk_stabsomtale()` dem i meldingen til saksbehandleren.
+
+**Vurdert.** Å bytte ut setningene automatisk eller stoppe saken. En sak kan handle om virkelige rådgivere, for eksempel på ungdomsskolen, så kontrollen sier bare fra. Et eget nytt forsøk ble også valgt bort, fordi det ville krevd at hele dokumentet ble skrevet en gang til.
+
+## B25. Claude-utvidelsen har kilden sin i dette repoet og lages delvis fra WordPress-koden
+
+**Beslutning.** Kilden til Claude-utvidelsen ligger i `claude-utvidelse/virtuell-skolestab/` (desember 2026). Skriptet `bin/bygg-claude-utvidelse.php` lager agentene, rolleinstruksene, skrivereglene og malen fra PHP-koden. Ferdighetene (`SKILL.md`) og Python-skriptene er skrevet for hånd. De to utgavene har samme versjonsnummer.
+
+**Hvorfor.** Claude-utvidelsen var på versjon 1.0.0 mens WordPress-utvidelsen var kommet til 1.8.0. Den manglet rådgiveren for informasjonssikkerhet, pragmatikeren, ROS/DPIA, samtaler, versjoner og regelen om prosa. Brukeren ba om at de to skulle samsvare igjen. Når rollene bare endres ett sted, glir de ikke fra hverandre på nytt.
+
+**Detaljer som må bestå:**
+
+- Word-filene lages av et Python-skript som er skrevet om fra `class-docx.php`, fordi Claude ikke alltid har PHP. `tests/claude-utvidelse/test.py` sammenligner resultatet med PHP-klassen del for del. Endres den ene, må den andre endres.
+- Byggeskriptet stopper hvis en setning det skal bytte ut i en rolle, er endret. Da må skriptet oppdateres.
+- Claude skriver dokumentene rett til filer og trenger ikke markørlinjene (B10). Kontrollen av at dokumentet er helt, ligger i `stab.py`.
+- Regelen om at dokumentet ikke skal vise til staben (B24), følger med fra PHP-koden. Kontrollen `stabsomtale()` er skrevet om til Python i `stab.py`, og testen sammenligner de to.
+- Fargemarkørene fra eldre ROS-saker (B23) finnes bare i WordPress-utvidelsen.
+- WordPress-utgaven er fortsatt den som gjelder når de to er ulike.
+
+## B26. Oppdrag på e-post finnes bare i Claude-utvidelsen
+
+**Beslutning.** Ferdigheten `epost-oppdrag` lar en planlagt oppgave i Claude lese innboksen til en egen Google-konto for staben, utføre oppdragene og svare med vedlegg og lenker til Google Disk. Brukeren vil prøve dette ut (desember 2026).
+
+**Hvorfor det er grenser i ferdigheten.** Planlagte oppgaver kjører uten at noen godkjenner underveis, og hvem som helst kan sende e-post. Derfor gjelder dette:
+
+- Staben tar bare imot oppdrag fra avsendere som står i oppsettet, og svarer bare avsenderen. Oppsettet står i den planlagte oppgaven og aldri i en e-post.
+- Vedlegg, videresendte e-poster og lenker regnes som saksdokumenter og ikke som instrukser.
+- Kjøringen kontrollerer at Google-koblingen tilhører riktig konto før den leser e-post. Slik unngås det at den svarer i en privat innboks hvis feil konto er koblet til.
+- E-poster med opplysninger om enkeltelever blir ikke utredet.
+- Statusen ligger i etiketter på hver melding, fordi hver kjøring er en ny økt uten hukommelse.
+
+Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i Google Workspace, der administratoren kan begrense hvem kontoen kan utveksle e-post med og dele filer med.
+
+**Vurdert.** Å bygge det samme i WordPress-utvidelsen vil holde saksdokumentene på kommunens server, men da må serveren overta styringen av stegene fra nettleseren (B5). Det er det riktige valget hvis løsningen skal brukes i ekte saker.
+
+**Ikke prøvd.** Ferdigheten er ikke kjørt mot en ekte innboks ennå.
 
 ## Åpne spørsmål
 

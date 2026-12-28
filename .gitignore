@@ -13,6 +13,7 @@ tests/har-gitt-503
 tests/treg
 tests/treg-sporsmal
 tests/langt-notat
+tests/nevner-radgivere
 tests/prikker
 tests/sporsmal-feil
 tests/samtale-feil-juss
@@ -26,3 +27,6 @@ dist/
 
 .DS_Store
 Thumbs.db
+
+# Python lager disse når skriptene kjøres.
+__pycache__/
