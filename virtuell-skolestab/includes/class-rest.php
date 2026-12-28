@@ -314,7 +314,7 @@ class SKS_Rest {
 		if ( null === $tekst ) {
 			return new WP_Error( 'sks_fil', __( 'Teksten finnes ikke ennå.', 'virtuell-skolestab' ), array( 'status' => 404 ) );
 		}
-		return rest_ensure_response( array( 'tekst' => SKS_Orkestrering::uten_fargekoder( $tekst ) ) );
+		return rest_ensure_response( array( 'tekst' => $tekst ) );
 	}
 
 	public static function last_ned( WP_REST_Request $r ) {

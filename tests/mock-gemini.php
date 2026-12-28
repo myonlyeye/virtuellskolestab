@@ -128,13 +128,21 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		$steg = 'utkast';
 		usleep( 2000000 );
 		$svar = "```markdown\n# Uttalelse til søknad om godkjenning av Fjellbygda montessoriskole\n\nSaksbehandler: [navn]\nArkivsak: [nummer]\nUtvalg: Hovedutvalg for oppvekst – møtedato 14.01.2027\n\n## Forslag til vedtak\n\n1. Kommunestyret mener at etableringen vil få vesentlige negative konsekvenser for Fjellbygda skule.\n2. Kommunedirektøren får fullmakt til å sende uttalelsen.\n\n## Sammendrag\n\nUtkast.\n```";
+		if ( file_exists( __DIR__ . '/nevner-radgivere' ) ) {
+			$svar = str_replace( "Utkast.\n", "Utkast. Juridisk rådgiver anbefaler at kommunen er varsom.\n", $svar );
+		}
 	} elseif ( false !== strpos( $tekst, 'Oppgaven din nå: rett utkastet og ferdigstill' ) ) {
+		file_put_contents( __DIR__ . '/siste-revisjon.txt', $system );
 		if ( file_exists( __DIR__ . '/prikker' ) && false === strpos( $tekst, 'Det forrige svaret ditt kunne ikke brukes' ) ) {
 			return array( 'revisjon-prikker', json_encode( array( 'dokument' => '...', 'behandling' => '- Rettet.', 'melding' => 'Klar.' ), JSON_UNESCAPED_UNICODE ), array() );
 		}
 		$steg = 'revisjon';
 		usleep( 2000000 );
 		$dok = "# Uttalelse til søknad om godkjenning av Fjellbygda montessoriskole\n\nSaksbehandler: [navn]\nArkivsak: [nummer]\nUtvalg: Hovedutvalg for oppvekst – møtedato 14.01.2027\nKommunestyret – møtedato 28.01.2027\n\n## Forslag til vedtak\n\n1. Kommunestyret mener at en etablering av Fjellbygda montessoriskole vil få **vesentlige negative konsekvenser** for Fjellbygda skule, jf. privatskolelova § 2-1 andre ledd.\n2. Kommunedirektøren får fullmakt til å sende uttalelsen til Utdanningsdirektoratet.\n\n## Sammendrag\n\nSøkeren vil starte en montessoriskole for 1.–7. trinn med inntil 60 elever. Fjellbygda skule har 118 elever (GSI 2025/26). Hvis 40 elever flytter, går kostnaden per elev opp fra 168 000 kr til 205 000 kr.\n\n## Saksopplysninger\n\n### Økonomi\n\n| Alternativ | Elever | Kostnad per elev |\n|---|---:|---:|\n| I dag | 118 | 168 000 kr |\n| Med privatskole | 78 | 205 000 kr |\n\nKilde: notat fra kommunedirektøren, 12.11.2026.\n\n### Regelverk\n\nEtter privatskolelova § 2-1 andre ledd kan departementet avslå søknaden hvis etableringen vil medføre vesentlige negative konsekvenser for vertskommunen. Se [Lovdata](https://lovdata.no/lov/2003-07-04-84/§2-1).\n\n## Vurdering\n\nArgumentene for etableringen er at foreldrene får et pedagogisk alternativ. Argumentene mot veier tyngre fordi …\n\n### Barns beste\n\n- Elevene som blir igjen, får færre medelever på trinnet.\n  - Fådelt undervisning kan bli nødvendig.\n- Elevene som velger privatskolen, får et tilbud foreldrene ønsker.\n\n### Alternativer\n\nKommunen kunne gitt en nøytral uttalelse.\n\n## Konklusjon\n\nAdministrasjonen anbefaler at kommunen uttaler seg negativt.\n\n## Vedlegg\n\n1. Søknad fra Fjellbygda montessoriskole SA\n2. Notat fra kommunedirektøren";
+		// Skolesjefen som ikke følger regelen, og som nevner staben også i det ferdige dokumentet.
+		if ( file_exists( __DIR__ . '/nevner-radgivere' ) ) {
+			$dok = str_replace( "Argumentene for etableringen", "Rådgiver for barnets rettigheter og skolemiljø har påpekt at elevene må høres. Argumentene for etableringen", $dok );
+		}
 		$svar = json_encode( array(
 			'dokument'   => $dok,
 			'behandling' => "- Rettet: tallene i sammendraget stemmer nå med tabellen (motpartsleseren).\n- Ikke tatt til følge: forslaget om å ta inn et tredje alternativ, fordi det ikke er aktuelt etter loven.",
@@ -142,6 +150,7 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		), JSON_UNESCAPED_UNICODE );
 	} elseif ( false !== strpos( $tekst, 'Oppgaven din nå: gjør endringene saksbehandleren ber om' ) ) {
 		$steg = 'endring';
+		file_put_contents( __DIR__ . '/siste-endring.txt', $system );
 		usleep( 1500000 );
 		preg_match( '/## Gjeldende versjon av dokumentet \(versjon \d+\)\n\n(.*?)\n\n(?:# Din rolle|## Oppgaven din nå)/s', $tekst, $mm );
 		$dok = $mm[1] ?? 'mangler';
@@ -150,6 +159,7 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		$svar = json_encode( array( 'dokument' => $dok, 'behandling' => "- Kortet ned vurderingen.\n- Fjernet avsnittet om alternativer.", 'melding' => 'Vurderingen er kortere, og alternativene er tatt ut.' ), JSON_UNESCAPED_UNICODE );
 	} elseif ( $er_klarsprak ) {
 		$steg = 'klarsprak';
+		file_put_contents( __DIR__ . '/siste-klarsprak.txt', $system );
 		usleep( 1500000 );
 		preg_match( '/## Teksten du skal gå gjennom\n\n(.*?)\n\n(?:# Din rolle|Svar med JSON)/s', $tekst, $mm );
 		$svar = json_encode( array( 'tekst' => str_replace( 'medføre', 'føre til', $mm[1] ?? 'mangler' ), 'endringer' => "- «medføre» er byttet med «føre til»." ), JSON_UNESCAPED_UNICODE );

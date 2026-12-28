@@ -75,7 +75,8 @@ class SKS_Roller {
 			. "- Hold fakta, vurdering og anbefaling tydelig fra hverandre.\n"
 			. "- Ikke finn opp tall, lovhenvisninger eller sitater. Hvis et tall mangler, skriv det, og si hvor det kan hentes.\n"
 			. "- Ta ikke med personopplysninger om enkeltelever eller enkeltansatte.\n\n"
-			. self::formregel();
+			. self::formregel() . "\n"
+			. self::avsenderregel();
 	}
 
 	/**
@@ -87,6 +88,53 @@ class SKS_Roller {
 			. "Saksframlegg, uttalelser, høringssvar, notater og vurderinger som skal ut av staben, skrives som sammenhengende tekst under overskriftene i malen. Vurderinger og begrunnelser skal stå i løpende prosa med tydelige overganger, slik at leseren ser hvordan argumentene henger sammen og hvordan de er veid mot hverandre. Det er ordene mellom argumentene, som fordi, men, likevel og derfor, som viser vurderingen, og de forsvinner når teksten stykkes opp i punkter.\n\n"
 			. "Blir en del lang, deles den opp med informative mellomtitler som sier noe om innholdet, ikke med punktlister. Punktlister brukes bare til å ramse opp likeverdige ting, som punktene i forslaget til vedtak, vilkår, vedlegg og en kort oversikt over alternativene før de drøftes. En slik liste har helst mellom tre og ti korte punkter med samme form. I et høringssvar kan hovedsynspunktene gjerne stå som en kort liste først, men begrunnelsen under hvert tema skrives som prosa.\n\n"
 			. "Notatene fra rådgiverne og merknadene fra kontrollørene er arbeidsnotater til skolesjefen og kan bruke lister der det er naturlig. Når skolesjefen skriver dokumentet, skal innholdet fra notatene skrives om til sammenhengende tekst og ikke flyttes over som lister.\n";
+	}
+
+	/**
+	 * Regelen om at dokumentet ikke skal vise til den virtuelle staben. Rådgiverne finnes ikke,
+	 * og leseren av et saksframlegg ville trodd at virkelige fagpersoner hadde uttalt seg.
+	 */
+	public static function avsenderregel() {
+		return "## Vurderingene i dokumentet er kommunens egne\n\n"
+			. "Staben er virtuell og finnes bare i dette arbeidet. Den som leser det ferdige dokumentet, kjenner ikke til den og vil tro at virkelige fagpersoner har uttalt seg. Dokumentet som skal ut, skal derfor aldri nevne rådgiverne, kontrollørene, staben, notatene eller innvendingene deres, verken med tittel, fagområde eller rolle. Det gjelder også i kildehenvisninger, tabeller og vedleggslister.\n\n"
+			. "Skriv vurderingene som kommunens egne. Ofte er det best å gå rett på sak og si det som skal sies, med begrunnelse. Trengs det en innledning, kan du for eksempel skrive «vi ser at», «kommunen vurderer det slik at» eller «i behandlingen av saken kom det fram at». Varier, så ikke de samme vendingene går igjen i hvert avsnitt.\n\n"
+			. "Du skal heller ikke erstatte rådgiverne med andre avsendere, som kommunens jurist, fagavdelingen eller et fagmiljø. Virkelige personer og instanser som har uttalt seg i sakens dokumenter, for eksempel PPT, statsforvalteren eller elevrådet, skal derimot nevnes og gjengis riktig.\n\n"
+			. "Kilden til en opplysning er loven, statistikken, veilederen eller saksdokumentet den er hentet fra, ikke notatet den sto i. Bygger et tall på en utregning, viser du tallgrunnlaget og hvordan det er regnet ut. Faglig tvil og uenighet skal fortsatt komme tydelig fram, men som et spørsmål i saken: hva som er uklart, hva som taler for hver av løsningene, og hvilken betydning det har.\n\n"
+			. "Regelen gjelder dokumentet som skal ut. I arbeidsplanen, notatene, merknadene, meldingene og svarene til saksbehandleren kan rådgiverne nevnes som vanlig.\n";
+	}
+
+	/**
+	 * Finner setninger i et dokument som ser ut til å vise til den virtuelle staben.
+	 *
+	 * Søket er med vilje smalt, fordi en sak også kan handle om virkelige rådgivere, for
+	 * eksempel på ungdomsskolen. Treffene brukes bare til å be om en retting og til å si fra
+	 * til saksbehandleren, aldri til å stoppe saken eller endre teksten.
+	 */
+	public static function stabsomtale( $dokument ) {
+		$radgiver = 'råd(?:giver|givar|gjevar)';
+		$fagfelt  = '(?:barn(?!evern)|økonomi|juss|jus\b|skolefag|spesialpedagogikk|personvern|informasjonssikkerhet|personal|samfunnsplan|kvalitet|minoritetsspråklige|flerspråklige|fleirspråklege|klarspråk)';
+		$monstre  = array(
+			'\b(?:juridiske?|økonomiske?|(?:skole|skule)faglige?|(?:skole|skule)faglege?|spesialpedagogiske?|virtuelle?)\s+' . $radgiver,
+			'\b' . $radgiver . '(?:en|ne|ane|e|ar)?\s+(?:for|i|innen)\s+' . $fagfelt,
+			'\b(?:personvern|informasjonssikkerhets|sikkerhets|personal|klarspråk|fag|økonomi)' . $radgiver,
+			'\b' . $radgiver . '(?:ne|ane)\b(?!\s+(?:ved|på|i)\b)',
+			'\b' . $radgiver . 'notat',
+			'\bnotat(?:et|ene|a)?\s+(?:fra|frå)\s+(?:staben|' . $radgiver . '|' . $fagfelt . ')',
+			'\bmotpartsleser',
+			'\bpragmatikeren\b',
+			'\bfolkevalgt\s+leser',
+			'\bkontrollør(?:ene|ane)\b',
+			'\b(?:skole|skule)stab(?:en)?\b',
+			'\bstaben\s+(?:har|peker|peiker|mener|meiner|anbefaler|vurderer|viser)\b',
+		);
+		$funn     = array();
+		foreach ( preg_split( '/\n+|(?<=[.!?])\s+(?=\p{Lu})/u', (string) $dokument ) as $setning ) {
+			$setning = trim( preg_replace( '/^[\s>#*\-|]+/u', '', $setning ) );
+			if ( '' !== $setning && preg_match( '/' . implode( '|', $monstre ) . '/iu', $setning ) ) {
+				$funn[] = mb_strlen( $setning ) > 300 ? mb_substr( $setning, 0, 300 ) . ' …' : $setning;
+			}
+		}
+		return array_values( array_unique( $funn ) );
 	}
 
 	/**

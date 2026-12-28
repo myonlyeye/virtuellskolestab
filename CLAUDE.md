@@ -18,10 +18,14 @@ All tekst skrives på norsk bokmål som er tenkt på norsk og ikke oversatt fra 
 
 `docs/beslutninger.md` forklarer hvorfor utvidelsen er bygd slik den er, hva som er prøvd før, og hva brukeren har bestemt. Les den før større endringer, og særlig før du forenkler noe som ser unødvendig komplisert ut. Når du tar en ny beslutning som en senere utvikler bør kjenne til, legger du den til der.
 
+## Flere tråder samtidig
+
+Hent alltid de andre grenene (`git fetch origin`) og se etter åpne pull requests før du begynner. I desember 2026 fjernet to tråder den samme sakstypen hver for seg, og begge kalte resultatet 1.9.0.
+
 ## Mappene
 
 - `virtuell-skolestab/` er selve utvidelsen. Det er bare denne mappen som lastes opp til WordPress.
-- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malene og filene i `references/` som gjelder roller og skriveregler, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B23 i beslutningsloggen).
+- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malen og filene i `references/` som gjelder roller og skriveregler, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B25 i beslutningsloggen). Oppdrag på e-post finnes bare her (B26).
 - `tests/` er testmiljøet: en falsk modelltjener, oppsett av et lokalt WordPress og testskriptene.
 - `docs/` har beslutningsloggen.
 - `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting. `bin/pakk-claude.sh` lager pakken til Claude.
@@ -49,14 +53,15 @@ I en samtale svarer skolesjefen i stegene `samtale:N:vurder`, `samtale:N:innspil
 
 ### Svarformatet fra modellene
 
-Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som `===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===` og `===STAB===`. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Grunnen er at modellene noen ganger leverte et JSON-skjelett med «...» i hvert felt i stedet for teksten. `ufullstendig()` og `skolesjef_med_kontroll()` fanger slike svar og ber om et nytt forsøk. Ikke gå tilbake til lange tekstfelt i JSON.
+Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som `===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===` og `===STAB===`. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Grunnen er at modellene noen ganger leverte et JSON-skjelett med «...» i hvert felt i stedet for teksten. `ufullstendig()` og `skolesjef_med_kontroll()` fanger slike svar og ber om et nytt forsøk. Ikke gå tilbake til lange tekstfelt i JSON.
 
 ## Det brukeren har bestemt
 
 - Grensesnittet skal ikke vise kostnader eller ha sideoverskrift.
 - Modellene velges bare i AI Engine. Skolesjefen og rådgiverne har hvert sitt tenkenivå.
-- Staben lager ikke lenger ROS og DPIA av digitale verktøy (fjernet i 1.9.0, se B25). Ikke legg det inn igjen uten at brukeren ber om det.
+- Sakstypen ROS og DPIA (`ros-dpia`) ble fjernet i versjon 1.9.0 og skal lages i en egen utvidelse. Ikke legg den inn igjen. ROS-saker fra før det åpnes som vanlige saker. Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellene og de to ekstra Word-filene i `steg_dokumenter()` er beholdt for de sakene, og `tests/eldre-ros.py` tester dem.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
+- Dokumentet som skal ut, skal ikke vise til de virtuelle rådgiverne eller kontrollørene. Vurderingene står som kommunens egne. Regelen ligger i `avsenderregel()`, og `stabsomtale()` finner setninger som bryter den (B24).
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).
 
@@ -82,6 +87,7 @@ Modell-attrappen kjenner igjen stegene på overskriftene i instruksene, for ekse
 - `langt-notat` gir et langt rådgivernotat.
 - `sporsmal-feil` og `samtale-feil-juss` gir tomme svar.
 - `tom-plan` og `darlig-plan` gir en mangelfull arbeidsplan.
+- `nevner-radgivere` gjør at skolesjefen viser til rådgiverne i dokumentet.
 - `avvis-store` gjør at modellen avviser `store`.
 - `claude-uten-effort` gjør at Claude-attrappen avviser `effort`.
 

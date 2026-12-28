@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hjelpeverktøyet til skolesjefen. Trenger bare Python 3.8 eller nyere.
 
-  stab.py sjekk FIL [--forrige FIL]   Er dokumentet helt, eller står det «...» der teksten skulle vært?
+  stab.py sjekk FIL [--forrige FIL]   Er dokumentet helt, og er det fritt for omtale av staben?
   stab.py ferdig SAKSMAPPE            Lagrer ny versjon og lager Word-, Markdown- og ZIP-filene i ut/
         [--instruks "det som ble bedt om"]
 
@@ -48,6 +48,53 @@ def ufullstendig(dokument, forrige=""):
     return None
 
 
+RADGIVER = "råd(?:giver|givar|gjevar)"
+FAGFELT = (
+    r"(?:barn(?!evern)|økonomi|juss|jus\b|skolefag|spesialpedagogikk|personvern|informasjonssikkerhet|personal|samfunnsplan"
+    r"|kvalitet|minoritetsspråklige|flerspråklige|fleirspråklege|klarspråk)"
+)
+STABSOMTALE = re.compile("|".join((
+    r"\b(?:juridiske?|økonomiske?|(?:skole|skule)faglige?|(?:skole|skule)faglege?|spesialpedagogiske?|virtuelle?)\s+" + RADGIVER,
+    r"\b" + RADGIVER + r"(?:en|ne|ane|e|ar)?\s+(?:for|i|innen)\s+" + FAGFELT,
+    r"\b(?:personvern|informasjonssikkerhets|sikkerhets|personal|klarspråk|fag|økonomi)" + RADGIVER,
+    r"\b" + RADGIVER + r"(?:ne|ane)\b(?!\s+(?:ved|på|i)\b)",
+    r"\b" + RADGIVER + "notat",
+    r"\bnotat(?:et|ene|a)?\s+(?:fra|frå)\s+(?:staben|" + RADGIVER + "|" + FAGFELT + ")",
+    r"\bmotpartsleser",
+    r"\bpragmatikeren\b",
+    r"\bfolkevalgt\s+leser",
+    r"\bkontrollør(?:ene|ane)\b",
+    r"\b(?:skole|skule)stab(?:en)?\b",
+    r"\bstaben\s+(?:har|peker|peiker|mener|meiner|anbefaler|vurderer|viser)\b",
+)), re.I)
+
+
+def stabsomtale(dokument):
+    """Setninger som ser ut til å vise til den virtuelle staben. Samme søk som i class-roller.php."""
+    funn = []
+    for avsnitt in re.split(r"\n+", dokument):
+        start = 0
+        deler = []
+        for m in re.finditer(r"(?<=[.!?])\s+", avsnitt):
+            if avsnitt[m.end():m.end() + 1].isupper():
+                deler.append(avsnitt[start:m.start()])
+                start = m.end()
+        for setning in deler + [avsnitt[start:]]:
+            setning = re.sub(r"^[\s>#*\-|]+", "", setning).strip()
+            if setning and STABSOMTALE.search(setning):
+                setning = setning[:300] + " …" if len(setning) > 300 else setning
+                if setning not in funn:
+                    funn.append(setning)
+    return funn
+
+
+def meld_stabsomtale(dokument):
+    funn = stabsomtale(dokument)
+    if funn:
+        print("Merk: disse setningene ser ut til å vise til den virtuelle staben. Skriv dem om som kommunens egen vurdering:")
+        print("\n".join(f"  - {s}" for s in funn))
+
+
 def filnavn(tekst):
     tekst = tekst.lower().replace("æ", "ae").replace("ø", "o").replace("å", "a")
     tekst = unicodedata.normalize("NFKD", tekst).encode("ascii", "ignore").decode()
@@ -60,6 +107,7 @@ def til_nedlasting(md):
 
 def kommando_sjekk(a):
     problem = ufullstendig(les(pathlib.Path(a.fil)), les(pathlib.Path(a.forrige)) if a.forrige else "")
+    meld_stabsomtale(les(pathlib.Path(a.fil)))
     if not problem:
         print("Dokumentet er helt.")
         return 0
@@ -133,6 +181,7 @@ def kommando_ferdig(a):
             z.write(f, f"word/{f.name}")
         for f in sorted(mappe.glob("*.md")) + sorted((mappe / "notater").glob("*.md")) + sorted(versjoner.glob("*.md")):
             z.write(f, f"markdown/{f.relative_to(mappe)}")
+    meld_stabsomtale(gjeldende)
     print(f"Versjon {siste} er lagret. Filene ligger i {ut}:")
     for f in sorted(ut.iterdir()):
         print(f"  {f.name}")

@@ -144,8 +144,15 @@
 				return c.trim();
 			} );
 		}
+		// En celle kan begynne med {{lav}}, {{middels}} eller {{hoy}}. Det er fargen for risikonivået i
+		// risikotabellene fra eldre ROS-saker, og den beholdes så de sakene fortsatt vises riktig.
 		function celle( tag, c ) {
-			return '<' + tag + ( c.length && c.length <= 4 ? ' class="sks-smal"' : '' ) + '>' + c.split( /<br\s*\/?>/i ).map( inline ).join( '<br>' ) + '</' + tag + '>';
+			var f = c.match( /^\{\{(lav|middels|hoy)\}\}/ );
+			if ( f ) {
+				c = c.slice( f[ 0 ].length );
+			}
+			var klasser = ( f ? 'sks-risiko-' + f[ 1 ] : '' ) + ( c.length && c.length <= 4 ? ' sks-smal' : '' );
+			return '<' + tag + ( klasser.trim() ? ' class="' + klasser.trim() + '"' : '' ) + '>' + c.split( /<br\s*\/?>/i ).map( inline ).join( '<br>' ) + '</' + tag + '>';
 		}
 
 		for ( var i = 0; i < linjer.length; i++ ) {
@@ -781,6 +788,7 @@
 		}
 
 		skjema.append(
+			// En sak som lages fra en samtale, kan bare være en vanlig sak. Da trengs ikke valget.
 			fra ? '' : h( 'div', { class: 'sks-typer', role: 'radiogroup', 'aria-label': 'Sakstype' },
 				typevalg( 'sak', 'Sak eller dokument', 'Saksframlegg, uttalelse, høringssvar eller notat' ),
 				typevalg( 'samtale', 'Samtal med staben', 'Drøft et spørsmål uten at det skrives noe dokument' )
@@ -2014,7 +2022,10 @@
 			return h( 'div', { class: 'sks-bestilling' },
 				h( 'dl', {},
 					h( 'dt', {}, b.sakstype === 'samtale' ? 'Bakgrunn' : 'Oppdraget' ), h( 'dd', { class: 'sks-pre' }, b.oppdrag || 'Ingen' ),
+					b.brukere ? [ h( 'dt', {}, 'Brukere, trinn og fag' ), h( 'dd', { class: 'sks-pre' }, b.brukere ) ] : null,
+					b.kjent ? [ h( 'dt', {}, 'Innlogging, integrasjoner og opplysninger' ), h( 'dd', { class: 'sks-pre' }, b.kjent ) ] : null,
 					b.standpunkt ? [ h( 'dt', {}, 'Foreløpig standpunkt' ), h( 'dd', { class: 'sks-pre' }, b.standpunkt ) ] : null,
+					b.mal ? [ h( 'dt', {}, 'Kommunens mal' ), h( 'dd', {}, b.mal ) ] : null,
 					b.kommune ? [ h( 'dt', {}, 'Kommune' ), h( 'dd', {}, b.kommune ) ] : null,
 					b.frist ? [ h( 'dt', {}, 'Frist og møtedato' ), h( 'dd', {}, b.frist ) ] : null,
 					h( 'dt', {}, 'Rådgivere' ), h( 'dd', {}, valgte.length ? valgte.join( ', ' ) : ( b.sakstype === 'samtale' ? 'Hele staben' : 'Skolesjefen velger' ) ),

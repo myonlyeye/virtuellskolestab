@@ -180,8 +180,16 @@ class SKS_Docx {
 		);
 	}
 
+	/** Farger for cellemarkørene {{lav}}, {{middels}} og {{hoy}} (risikonivå i eldre ROS-saker). */
+	const FARGER = array(
+		'lav'     => 'CFE8D5',
+		'middels' => 'FCE7B0',
+		'hoy'     => 'F8C9C4',
+	);
+
 	private static function ren_tekst( $t ) {
-		$t = str_replace( array( '**', '__', '`' ), '', (string) $t );
+		$t = preg_replace( '/^\{\{(?:lav|middels|hoy)\}\}/', '', (string) $t );
+		$t = str_replace( array( '**', '__', '`' ), '', $t );
 		$t = preg_replace( '/\[([^\]]+)\]\([^)]+\)/', '$1', $t );
 		return $t;
 	}
@@ -229,7 +237,12 @@ class SKS_Docx {
 			$x .= '<w:tr>' . ( 0 === $r ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>' );
 			for ( $k = 0; $k < $kolonner; $k++ ) {
 				$tekst = isset( $celler[ $k ] ) ? $celler[ $k ] : '';
-				$x .= '<w:tc><w:tcPr><w:tcW w:w="' . $bredder[ $k ] . '" w:type="dxa"/>' . ( 0 === $r ? '<w:shd w:val="clear" w:color="auto" w:fill="DCE6F2"/>' : '' ) . '</w:tcPr>';
+				$fyll  = 0 === $r ? 'DCE6F2' : null;
+				if ( preg_match( '/^\{\{(lav|middels|hoy)\}\}/', $tekst, $m ) ) {
+					$fyll  = self::FARGER[ $m[1] ];
+					$tekst = substr( $tekst, strlen( $m[0] ) );
+				}
+				$x .= '<w:tc><w:tcPr><w:tcW w:w="' . $bredder[ $k ] . '" w:type="dxa"/>' . ( $fyll ? '<w:shd w:val="clear" w:color="auto" w:fill="' . $fyll . '"/>' : '' ) . '</w:tcPr>';
 				$fmt = $kolonner >= 6 ? array( 'sz' => 19 ) : array();
 				if ( 0 === $r ) {
 					$fmt['b'] = true;

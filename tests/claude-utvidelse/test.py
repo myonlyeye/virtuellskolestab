@@ -61,6 +61,11 @@ with tempfile.TemporaryDirectory() as tmp:
     sjekk("Kontrollen av hele dokumenter er lik", svar == fasit, f"{svar} mot {fasit}")
     sjekk("Kontrollen finner feilene", svar == ["feil", "feil", "helt", "feil", "feil", "feil", "feil", "merk", "helt", "helt"], str(svar))
 
+    funn = stab.stabsomtale((HER / "stabsomtale.md").read_text(encoding="utf-8"))
+    fasit = json.loads((tmp / "stabsomtale-php.json").read_text())
+    sjekk("Søket etter omtale av staben er likt", funn == fasit, f"{funn} mot {fasit}")
+    sjekk("Søket finner setningene under «Skal finnes» og ingen andre", len(funn) == 14 and not any("ikke finnes" in s for s in funn), str(len(funn)))
+
     # De genererte filene skal være oppdatert.
     ny = tmp / "ny"
     subprocess.run(["php", ROT / "bin/bygg-claude-utvidelse.php", ny], check=True, stdout=subprocess.DEVNULL)
@@ -79,6 +84,9 @@ with tempfile.TemporaryDirectory() as tmp:
     def kjor(*a):
         p = subprocess.run([sys.executable, "-B", SKRIPT / "stab.py", *map(str, a)], capture_output=True, text=True)
         return p.returncode, p.stdout + p.stderr
+
+    regel = "## Vurderingene i dokumentet er kommunens egne"
+    sjekk("Regelen om kommunens egne vurderinger er med i alle agentene", all(regel in p.read_text(encoding="utf-8") for p in (UTVIDELSE / "agents").glob("*.md")))
 
     # En vanlig sak fra ferdig dokument til versjon 2.
     m = tmp / "sak"
@@ -99,12 +107,13 @@ with tempfile.TemporaryDirectory() as tmp:
     (m / "dokument-klarsprak.md").write_text("# Høringssvar\n\nKlarere. " + lang, encoding="utf-8")
     kode, ut = kjor("ferdig", m, "--instruks", "Språkvask")
     sjekk("Språkvasken blir versjon 2", (m / "versjoner/v2.md").exists() and (m / "ut/horingssvar-klarsprak.docx").exists(), ut)
-    (m / "dokument.md").write_text("# Høringssvar\n\nEndret. " + lang, encoding="utf-8")
+    (m / "dokument.md").write_text("# Høringssvar\n\nEndret. Juridisk rådgiver anbefaler varsomhet. " + lang, encoding="utf-8")
     framtid = (m / "dokument-klarsprak.md").stat().st_mtime + 5
     os.utime(m / "dokument.md", (framtid, framtid))
     kode, ut = kjor("ferdig", m, "--instruks", "Kortere sammendrag")
     sjekk("En gammel språkvask overtar ikke for en ny versjon", "Endret." in (m / "versjoner/v3.md").read_text() and not (m / "ut/horingssvar-klarsprak.docx").exists(), ut)
 
+    sjekk("Omtale av staben blir meldt når filene lages", "Juridisk rådgiver anbefaler varsomhet." in ut, ut)
     if len(sys.argv) > 1:
         shutil.copytree(m / "ut", sys.argv[1], dirs_exist_ok=True)
         shutil.copy(tmp / "eksempel-py.docx", sys.argv[1])

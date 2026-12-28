@@ -982,7 +982,7 @@ class SKS_Orkestrering {
 		$oppgave .= 'Skriv utkastet til ' . mb_strtolower( $b['leveranse'] ) . " på grunnlag av sakens dokumenter og notatene fra staben.\n\n";
 		$oppgave .= "Når leveransen er et saksframlegg, følger du malen under. Er leveransen en uttalelse, et høringssvar eller et notat, bruker du det som passer fra malen og tilpasser oppbyggingen til sjangeren.\n\n";
 		$oppgave .= "Fyll ut det du vet fra bestillingen. Opplysninger du ikke har, som saksbehandler og arkivsaksnummer, lar du stå i hakeparentes, for eksempel [navn].\n\n";
-		$oppgave .= "Når du bruker opplysninger fra et rådgivernotat, skal kilden rådgiveren oppga, følge med. Der rådgiverne er uenige eller usikre, skal det komme fram.\n\n";
+		$oppgave .= "Når du bruker opplysninger fra et rådgivernotat, skal kilden rådgiveren oppga, følge med, men ikke rådgiveren eller notatet. Er noe usikkert eller faglig omstridt, skal det komme fram som et spørsmål i saken, ikke som en uenighet mellom rådgivere. Dokumentet skal ikke vise til staben. Se regelen om at vurderingene er kommunens egne.\n\n";
 		$oppgave .= "Notatene fra staben er ofte skrevet som lister. Skriv innholdet om til sammenhengende tekst under overskriftene, slik reglene for formen sier. Særlig vurderingen skal være løpende prosa der argumentene veies mot hverandre.\n\n";
 		$oppgave .= "Svar bare med selve dokumentet i Markdown, uten innledning eller kommentarer.\n\n### Malen\n\n" . SKS_Roller::saksframlegg_mal() . "\n";
 
@@ -1145,6 +1145,35 @@ class SKS_Orkestrering {
 		return array( self::rens_markdown( $dokument ), is_array( $data ) ? $data : array() );
 	}
 
+	/**
+	 * Beskjed til skolesjefen eller klarspråkrådgiveren om setninger som viser til staben.
+	 * Tom når det ikke er noen.
+	 */
+	private static function stabsomtale_beskjed( $dokument ) {
+		$funn = SKS_Roller::stabsomtale( $dokument );
+		if ( ! $funn ) {
+			return '';
+		}
+		return "### Setninger som ser ut til å vise til staben\n\nDokumentet skal ikke nevne rådgiverne, kontrollørene eller notatene deres. Skriv om setningene under slik at vurderingen står som kommunens egen, men behold innholdet, kildene og eventuell usikkerhet. La en setning stå bare hvis den gjelder virkelige personer eller instanser i saken.\n\n> " . implode( "\n>\n> ", $funn ) . "\n\n";
+	}
+
+	/**
+	 * Sier fra til saksbehandleren i meldingen når det gjeldende dokumentet fortsatt ser ut til
+	 * å vise til staben. Merknaden byttes ut hver gang dokumentene lages.
+	 */
+	private static function merk_stabsomtale( $id ) {
+		$start   = '**Se over før saken sendes ut:**';
+		$melding = (string) SKS_Sak::les( $id, 'melding.md' );
+		$ny      = rtrim( explode( $start, $melding )[0] );
+		$funn    = SKS_Roller::stabsomtale( self::gjeldende_tekst( $id ) );
+		if ( $funn ) {
+			$ny .= "\n\n" . $start . " Dokumentet ser fortsatt ut til å vise til de virtuelle rådgiverne. Skriv om disse setningene, eller be om en endring:\n\n- " . implode( "\n- ", $funn );
+		}
+		if ( rtrim( $melding ) !== $ny ) {
+			SKS_Sak::skriv( $id, 'melding.md', ltrim( $ny ) . "\n" );
+		}
+	}
+
 	private static function steg_revisjon( $id ) {
 		$kontrollorer = self::kontrollorer( $id );
 		$oppgave      = "\n\n## Oppgaven din nå: rett utkastet og ferdigstill\n\n";
@@ -1160,6 +1189,8 @@ class SKS_Orkestrering {
 			$deler[] = array( 'text' => "\n\n## Innvendinger fra " . SKS_Roller::navn( $k ) . "\n\n" . SKS_Sak::les( $id, 'notater/' . $k . '.md' ) );
 		}
 
+		$oppgave .= "Rettelsene skal ikke vise til kontrollørene eller rådgiverne i selve dokumentet. Hva du har gjort med innvendingene, hører hjemme i behandlingen og meldingen.\n\n";
+		$oppgave .= self::stabsomtale_beskjed( SKS_Sak::les( $id, 'utkast.md' ) );
 		$oppgave .= self::svarformat(
 			array(
 				'DOKUMENT'   => 'hele det ferdige dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
@@ -1184,7 +1215,7 @@ class SKS_Orkestrering {
 		$skjema = null;
 		$deler  = array(
 			array( 'text' => 'Målform: ' . self::malform( $id ) . "\n\n## Teksten du skal gå gjennom\n\n" . SKS_Sak::les( $id, 'dokument.md' ) ),
-			array( 'text' => "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå. Innholdet skal ikke endres.\n\n" . self::svarformat(
+			array( 'text' => "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå. Innholdet skal ikke endres.\n\n" . self::stabsomtale_beskjed( SKS_Sak::les( $id, 'dokument.md' ) ) . self::svarformat(
 				array(
 					'TEKST'     => 'hele den språkvaskede teksten i Markdown, fra tittelen til siste linje',
 					'ENDRINGER' => 'en kort Markdown-liste over endringene, der du markerer alt du er usikker på om endrer meningen',
@@ -1235,7 +1266,7 @@ class SKS_Orkestrering {
 	 * Teksten saksbehandleren ser som gjeldende dokument.
 	 */
 	public static function gjeldende_tekst( $id ) {
-		return self::uten_fargekoder( (string) SKS_Sak::les( $id, SKS_Sak::finnes( $id, 'dokument-klarsprak.md' ) ? 'dokument-klarsprak.md' : 'dokument.md' ) );
+		return (string) SKS_Sak::les( $id, SKS_Sak::finnes( $id, 'dokument-klarsprak.md' ) ? 'dokument-klarsprak.md' : 'dokument.md' );
 	}
 
 	private static function legg_til_versjon( $id, $nr, $type, $instruks, $endringer, $tekst ) {
@@ -1325,15 +1356,16 @@ class SKS_Orkestrering {
 		$oppgave .= "Gjør endringene, og la resten av dokumentet stå som det er. Hold på kildene, og ikke finn opp nye tall, lovhenvisninger eller sitater. Hvis en endring krever opplysninger du ikke har, eller vil gjøre saken faglig uforsvarlig eller ubalansert, gjør du det du kan og sier fra i meldingen. Følg reglene for formen på dokumentet, med mindre saksbehandleren uttrykkelig ber om noe annet.\n\n";
 		$deler   = self::grunnlag( $id );
 		$deler[] = array( 'text' => "\n\n## Notatene fra staben\n" . self::notater_tekst( $id ) );
-		$oppgave .= self::svarformat(
+		$gjeldende = self::gjeldende_tekst( $id );
+		$brukbar   = ! self::ufullstendig( $gjeldende );
+		$oppgave  .= self::stabsomtale_beskjed( $gjeldende );
+		$oppgave  .= self::svarformat(
 			array(
 				'DOKUMENT'   => 'hele det endrede dokumentet i Markdown, fra tittelen til siste linje, også delene du ikke har endret',
 				'BEHANDLING' => 'en kort Markdown-liste over endringene du har gjort',
 				'MELDING'    => 'en kort melding til saksbehandleren om endringene, og om det er noe du ikke kunne gjøre',
 			)
 		);
-		$gjeldende = self::gjeldende_tekst( $id );
-		$brukbar   = ! self::ufullstendig( $gjeldende );
 		if ( ! $brukbar && '' !== trim( (string) SKS_Sak::les( $id, 'utkast.md' ) ) ) {
 			// Den gjeldende versjonen kan ikke brukes. Da bygger skolesjefen på utkastet og kontrollørenes merknader.
 			$deler[] = array( 'text' => "\n\n## Gjeldende versjon av dokumentet (versjon {$forrige})\n\nDen gjeldende versjonen er ufullstendig og kan ikke brukes. Skriv derfor hele dokumentet på nytt ut fra utkastet ditt og kontrollørenes merknader under, og gjør i tillegg endringene saksbehandleren ber om.\n\n" . self::utkast_med_merknader( $id ) );
@@ -1707,7 +1739,6 @@ class SKS_Orkestrering {
 		if ( null === $tekst ) {
 			throw new Exception( __( 'Fant ikke versjonen.', 'virtuell-skolestab' ) );
 		}
-		$tekst = self::uten_fargekoder( $tekst );
 		$nr = self::neste_versjonsnummer( $id );
 		SKS_Sak::slett_fil( $id, 'dokument-klarsprak.md' );
 		SKS_Sak::skriv( $id, 'dokument.md', $tekst );
@@ -1718,19 +1749,14 @@ class SKS_Orkestrering {
 	}
 
 	/**
-	 * Fram til versjon 1.9.0 kunne tabeller ha fargekoder som {{hoy}}. De fjernes fra saker som er eldre.
-	 */
-	public static function uten_fargekoder( $md ) {
-		return preg_replace( '/\{\{(?:lav|middels|hoy)\}\}/', '', (string) $md );
-	}
-
-	/**
-	 * Markdown slik den lastes ned: sideskift blir skillelinjer.
+	 * Markdown slik den lastes ned: sideskift blir skillelinjer, og fargemarkørene i
+	 * risikotabellene fra eldre ROS-saker (som bare Word og blokken forstår) fjernes.
 	 */
 	public static function md_til_nedlasting( $md ) {
 		$md = str_replace( array( "\r\n", "\r" ), "\n", (string) $md );
 		$md = preg_replace( '/^[ \t]*<<<SIDESKIFT>>>[ \t]*$/m', '---', $md );
-		return rtrim( self::uten_fargekoder( $md ) ) . "\n";
+		$md = preg_replace( '/\{\{(?:lav|middels|hoy)\}\}/', '', $md );
+		return rtrim( $md ) . "\n";
 	}
 
 	/**
@@ -1760,7 +1786,7 @@ class SKS_Orkestrering {
 		$b   = SKS_Sak::bestilling( $id );
 		$fil = 'ut/' . sanitize_title( remove_accents( $b['leveranse'] ?: 'dokument' ) ) . '-versjon-' . $nr . '.docx';
 		if ( ! SKS_Sak::finnes( $id, $fil ) ) {
-			SKS_Docx::lag( self::uten_fargekoder( $md ), SKS_Sak::sti( $id, $fil ), $b['tittel'] );
+			SKS_Docx::lag( $md, SKS_Sak::sti( $id, $fil ), $b['tittel'] );
 		}
 		return $fil;
 	}
@@ -1778,6 +1804,7 @@ class SKS_Orkestrering {
 		if ( ! self::versjoner( $id ) ) {
 			self::legg_til_versjon( $id, 1, 'original', '', '', self::gjeldende_tekst( $id ) );
 		}
+		self::merk_stabsomtale( $id );
 		$antall  = count( self::versjoner( $id ) );
 		$versjon = $antall > 1 ? sprintf( __( ', versjon %d', 'virtuell-skolestab' ), max( wp_list_pluck( self::versjoner( $id ), 'nr' ) ) ) : '';
 
@@ -1798,6 +1825,22 @@ class SKS_Orkestrering {
 			$lag( SKS_Sak::les( $id, 'dokument-klarsprak.md' ), $slug . '-klarsprak.docx', $tittel, sprintf( __( '%1$s%2$s, språkvasket (Word)', 'virtuell-skolestab' ), $b['leveranse'], $versjon ) );
 		} else {
 			SKS_Sak::slett_fil( $id, 'ut/' . $slug . '-klarsprak.docx' );
+		}
+
+		// ROS-saker fra før versjon 1.9.0 har to ekstra Word-filer. De lages ikke lenger, men
+		// skal fortsatt kunne lastes ned når saken får en ny versjon.
+		$eldre = array(
+			'sporsmal-til-leverandoren'     => __( 'Spørsmål til leverandøren, fra før endringene (Word)', 'virtuell-skolestab' ),
+			'pastander-som-ma-kontrolleres' => __( 'Påstander som må kontrolleres, fra før endringene (Word)', 'virtuell-skolestab' ),
+		);
+		foreach ( $eldre as $navn => $etikett ) {
+			if ( SKS_Sak::finnes( $id, 'ut/' . $navn . '.docx' ) ) {
+				$filer[] = array(
+					'fil'     => 'ut/' . $navn . '.docx',
+					'md'      => 'ut/' . $navn . '.md',
+					'etikett' => $etikett,
+				);
+			}
 		}
 
 		$notater = "# Notater fra staben\n\n*" . $tittel . "*\n";

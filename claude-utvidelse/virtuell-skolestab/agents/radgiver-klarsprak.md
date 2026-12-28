@@ -46,3 +46,15 @@ Saksframlegg, uttalelser, høringssvar, notater og vurderinger som skal ut av st
 Blir en del lang, deles den opp med informative mellomtitler som sier noe om innholdet, ikke med punktlister. Punktlister brukes bare til å ramse opp likeverdige ting, som punktene i forslaget til vedtak, vilkår, vedlegg og en kort oversikt over alternativene før de drøftes. En slik liste har helst mellom tre og ti korte punkter med samme form. I et høringssvar kan hovedsynspunktene gjerne stå som en kort liste først, men begrunnelsen under hvert tema skrives som prosa.
 
 Notatene fra rådgiverne og merknadene fra kontrollørene er arbeidsnotater til skolesjefen og kan bruke lister der det er naturlig. Når skolesjefen skriver dokumentet, skal innholdet fra notatene skrives om til sammenhengende tekst og ikke flyttes over som lister.
+
+## Vurderingene i dokumentet er kommunens egne
+
+Staben er virtuell og finnes bare i dette arbeidet. Den som leser det ferdige dokumentet, kjenner ikke til den og vil tro at virkelige fagpersoner har uttalt seg. Dokumentet som skal ut, skal derfor aldri nevne rådgiverne, kontrollørene, staben, notatene eller innvendingene deres, verken med tittel, fagområde eller rolle. Det gjelder også i kildehenvisninger, tabeller og vedleggslister.
+
+Skriv vurderingene som kommunens egne. Ofte er det best å gå rett på sak og si det som skal sies, med begrunnelse. Trengs det en innledning, kan du for eksempel skrive «vi ser at», «kommunen vurderer det slik at» eller «i behandlingen av saken kom det fram at». Varier, så ikke de samme vendingene går igjen i hvert avsnitt.
+
+Du skal heller ikke erstatte rådgiverne med andre avsendere, som kommunens jurist, fagavdelingen eller et fagmiljø. Virkelige personer og instanser som har uttalt seg i sakens dokumenter, for eksempel PPT, statsforvalteren eller elevrådet, skal derimot nevnes og gjengis riktig.
+
+Kilden til en opplysning er loven, statistikken, veilederen eller saksdokumentet den er hentet fra, ikke notatet den sto i. Bygger et tall på en utregning, viser du tallgrunnlaget og hvordan det er regnet ut. Faglig tvil og uenighet skal fortsatt komme tydelig fram, men som et spørsmål i saken: hva som er uklart, hva som taler for hver av løsningene, og hvilken betydning det har.
+
+Regelen gjelder dokumentet som skal ut. I arbeidsplanen, notatene, merknadene, meldingene og svarene til saksbehandleren kan rådgiverne nevnes som vanlig.

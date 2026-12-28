@@ -8,7 +8,7 @@ function __( $t ) {
 function apply_filters( $n, $v ) {
 	return $v;
 }
-foreach ( array( 'docx', 'orkestrering' ) as $k ) {
+foreach ( array( 'docx', 'roller', 'orkestrering' ) as $k ) {
 	require SKS_MAPPE . "includes/class-{$k}.php";
 }
 $ut = $argv[1];
@@ -22,3 +22,4 @@ foreach ( json_decode( file_get_contents( "{$ut}/dokumenter.json" ), true ) as $
 	$svar[] = $r ? ( $r['hard'] ? 'feil' : 'merk' ) : 'helt';
 }
 file_put_contents( "{$ut}/ufullstendig-php.json", json_encode( $svar ) );
+file_put_contents( "{$ut}/stabsomtale-php.json", json_encode( SKS_Roller::stabsomtale( file_get_contents( __DIR__ . '/stabsomtale.md' ) ) ) );

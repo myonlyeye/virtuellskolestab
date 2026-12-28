@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -77,10 +77,17 @@ Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og 
 
 == Endringer ==
 
+= 1.9.1 =
+* Det ferdige dokumentet skal ikke lenger vise til de virtuelle rådgiverne, for eksempel med «skolefaglig rådgiver har pekt på». Skolesjefen skriver vurderingene som kommunens egne og viser til lover, tall og saksdokumenter som kilder. Usikkerhet og faglig tvil skal fortsatt komme fram, men som spørsmål i saken.
+* Virkelige instanser som har uttalt seg i sakens dokumenter, som PPT eller statsforvalteren, nevnes som før.
+* Utvidelsen leter etter setninger som likevel viser til staben, og ber skolesjefen skrive dem om. Står noen igjen i det ferdige dokumentet, får du beskjed om hvilke i meldingen fra skolesjefen.
+* Ber du om en endring i en eldre sak, blir skolesjefen samtidig bedt om å skrive om slike setninger der. Derfor kan sammenligningen mellom versjonene vise litt mer enn det du ba om.
+* Rådgiverne nevnes fortsatt i arbeidsplanen, notatene, meldingene og samtalene, som bare er til internt bruk.
+
 = 1.9.0 =
-* Sakstypen «ROS og DPIA av et digitalt verktøy» er fjernet, fordi den ikke er i bruk lenger. Risikotabellene, standardmalen og dokumentene med spørsmål til leverandøren er også borte.
-* Rådgiverne for personvern og informasjonssikkerhet og pragmatikeren er fortsatt med i staben. Personvernrådgiveren sier fra når en sak krever at kommunen gjør en DPIA.
-* Vurderinger som er laget tidligere, kan fortsatt åpnes og lastes ned til de blir slettet.
+* Sakstypen «ROS og DPIA av et digitalt verktøy» er fjernet. Skjemaet har nå bare to valg: en vanlig sak og en samtale med staben. ROS og DPIA skal lages i en egen utvidelse.
+* Rådgiverne for personvern og informasjonssikkerhet og pragmatikeren er beholdt. De kan fortsatt brukes i vanlige saker, for eksempel i et saksframlegg om et digitalt verktøy.
+* ROS-saker som ble laget før denne versjonen, kan fortsatt åpnes og lastes ned, med fargene i risikotabellene. Ber du om en endring i en slik sak, behandler skolesjefen vurderingen som et vanlig dokument. Risikoregisteret lages ikke på nytt, og spørsmålene til leverandøren og påstandene som må kontrolleres, blir ikke oppdatert. De filene du allerede har, kan fortsatt lastes ned, merket «fra før endringene».
 
 = 1.8.0 =
 * Ny sakstype: Samtal med staben. Saksbehandleren drøfter et spørsmål med skolesjefen og staben uten at det skrives noe dokument, og samtalen kan gå fram og tilbake så lenge saksbehandleren vil.

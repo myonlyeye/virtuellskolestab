@@ -96,7 +96,7 @@ Se først i tråden at svaret ikke allerede er sendt. Send så ett svar i den sa
 Skriv svaret i vanlig, vennlig tekst uten Markdown-tegn. Det skal inneholde:
 
 - hva som er levert, og lenken til dokumentet og til sakens mappe i Disk
-- hvilke rådgivere og kontrollører som deltok
+- hvilke av de virtuelle rådgiverne og kontrollørene som deltok. De nevnes bare i e-posten og aldri i dokumentet
 - hva du har forutsatt
 - hva avsenderen selv bør kontrollere, særlig tall, lovhenvisninger, sitater og det som er merket «(ikke kontrollert mot kilde)»
 - at avsenderen kan svare på e-posten for å be om endringer eller stille spørsmål
