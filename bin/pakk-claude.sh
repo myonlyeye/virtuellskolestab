@@ -8,4 +8,6 @@ fil="$PWD/dist/virtuell-skolestab-claude-${versjon}.zip"
 mkdir -p dist
 rm -f "$fil"
 (cd claude-utvidelse/virtuell-skolestab && zip -qr "$fil" . -x '*.DS_Store' '*__pycache__*')
-echo "dist/$(basename "$fil")"
+# Den samme pakken med endelsen .plugin kan lagres rett på Claude-kontoen fra en økt i skyen.
+cp "$fil" dist/virtuell-skolestab.plugin
+echo "dist/$(basename "$fil") og dist/virtuell-skolestab.plugin"
