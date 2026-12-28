@@ -11,30 +11,6 @@ function loggfor( $data ) {
 }
 
 
-function ros_data( $endret = false ) {
-	$mal = "# ROS og DPIA: Lesesenteret Pluss\n\nBehandlingsansvarlig: Fjellbygda kommune\nLeverandør: Lesesenteret AS\nAnsvarlig for vurderingen: [navn]\nPersonvernombud: [navn]\nDato: [dato]\n\n## Sammendrag og anbefaling\n\nLesesenteret Pluss er et digitalt læremiddel for lesetrening på 5.–7. trinn. Den største risikoen er at leverandøren bruker elevdata til produktutvikling.\n\n## 1 Beskrivelse av verktøyet og behandlingen\n\nVerktøyet brukes av om lag 600 elever. Innlogging skjer med Feide.\n\n## 3 Behov for DPIA\n\n[[KRITERIER]]\n\nBarn er sårbare registrerte, og verktøyet bruker læringsanalyse.\n\n## 6 Risikovurdering\n\nDe viktigste risikoene gjelder bruk av data til egne formål og overføring til USA.\n\n[[RISIKOTABELL]]\n\n[[RISIKOMATRISE]]\n\n## 7 Tiltaksplan\n\n[[TILTAKSPLAN]]\n\n## 8 Restrisiko og anbefaling\n\n" . ( $endret ? 'Restrisikoen er lav når tiltakene er gjennomført, og verktøyet kan tas i bruk.' : 'Restrisikoen er akseptabel når tiltakene er gjennomført.' ) . "\n\n## 9 Involvering, personvernombudets råd og godkjenning\n\nInvolvering av de registrerte: [elevråd og FAU]\nPersonvernombudets råd: [råd og dato]\n";
-	return array(
-		'dokument' => $mal,
-		'risikoer' => array(
-			array( 'kategori' => 'Personvernprinsipper', 'hendelse' => 'Leverandøren bruker elevdata til produktutvikling', 'arsak' => 'Vilkårene åpner for «forbedring av tjenesten».', 'konsekvens' => 'Elevenes opplysninger brukes til formål foresatte ikke kjenner til.', 'eksisterende' => 'Databehandleravtale med kommunens mal.', 's' => 3, 'k' => 3, 'tiltak' => 'Krev at punkt 4.2 i vilkårene endres, og skru av datadeling i administrasjonspanelet.', 'ansvarlig' => 'systemeier', 'rs' => 1, 'rk' => 3 ),
-			array( 'kategori' => 'konfidensialitet', 'hendelse' => 'Opplysninger kan nås fra USA', 'arsak' => 'Brukerstøtten ligger hos en underleverandør i USA.', 'konsekvens' => 'Opplysninger kan bli utlevert uten tilsvarende vern.', 's' => '3', 'k' => 3, 'tiltak' => 'Kontroller at underleverandøren er sertifisert under Data Privacy Framework.', 'ansvarlig' => 'personvernkoordinator', 'rs' => 2, 'rk' => 3 ),
-			array( 'kategori' => 'Konfidensialitet', 'hendelse' => 'Elever glemmer å logge ut på delte nettbrett', 'arsak' => 'Nettbrettene deles mellom klassene.', 'konsekvens' => 'Neste elev kan se en annen elevs leselogg.', 's' => 3, 'k' => 2, 'tiltak' => 'Automatisk utlogging etter 15 minutter.', 'ansvarlig' => 'rektor', 'rs' => 2, 'rk' => 2 ),
-			array( 'kategori' => 'Tilgjengelighet', 'hendelse' => 'Tjenesten er nede under kartleggingsprøver', 'arsak' => 'Ingen avtalt oppetid.', 'konsekvens' => 'Kartleggingen må flyttes, og elevene mister lesetid.', 's' => 2, 'k' => 2, 'tiltak' => 'Ha en plan for prøver på papir.', 'ansvarlig' => 'rektor', 'rs' => 2, 'rk' => 1 ),
-			array( 'kategori' => 'Integritet', 'hendelse' => 'Feil i læringsanalysen gir feil nivå', 'arsak' => 'Algoritmen er ikke dokumentert.', 'konsekvens' => 'Eleven kan få for lette eller for vanskelige tekster.', 's' => 2, 'k' => 3, 'tiltak' => 'Læreren vurderer alltid nivået selv.', 'ansvarlig' => 'lærer', 'rs' => 1, 'rk' => 2 ),
-			array( 'kategori' => 'Personvernprinsipper', 'hendelse' => 'Foresatte får ikke god nok informasjon', 'arsak' => 'Personvernerklæringen finnes bare på engelsk.', 'konsekvens' => 'Foresatte kan ikke bruke rettighetene sine.', 's' => 4, 'k' => 2, 'tiltak' => 'Lag et informasjonsskriv på norsk.', 'ansvarlig' => 'rektor', 'rs' => 1, 'rk' => 2 ),
-		),
-		'kriterier' => array(
-			array( 'kriterium' => 'sarbare', 'oppfylt' => true, 'begrunnelse' => 'Elevene er barn.' ),
-			array( 'kriterium' => 'evaluering', 'oppfylt' => true, 'begrunnelse' => 'Verktøyet plasserer elevene på lesenivå.' ),
-			array( 'kriterium' => 'skala', 'oppfylt' => 'nei', 'begrunnelse' => 'Om lag 600 elever.' ),
-		),
-		'anbefaling' => $endret ? 'ta-i-bruk' : 'med-tiltak',
-		'leverandorsporsmal' => array( 'Hvilke underleverandører har tilgang til elevdata, og hvor er de etablert?', 'Brukes elevdata til å trene KI-modeller eller til produktutvikling?' ),
-		'uavklart' => array( array( 'pastand' => 'Leverandøren lagrer data i Irland.', 'hvorfor' => 'Står bare på nettsiden.', 'avklaring' => 'Be om bekreftelse i databehandleravtalen.' ) ),
-	);
-}
-
-
 function til_markorformat( $tekst, $svar ) {
 	$ber_dok   = false !== strpos( $tekst, '===DOKUMENT===' );
 	$ber_tekst = false !== strpos( $tekst, '===TEKST===' );
@@ -118,38 +94,6 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		}
 		$svar = "Svar fra **{$navn}** på «" . ( $q[1] ?? '?' ) . "».\n\nAlternativ B er valgt fordi elevtallet faller (notat fra økonomi). Jeg foreslår at vurderingen sier dette tydeligere i andre avsnitt.\n\nGrunnlag: " . implode( '; ', $ctx ) . '.';
 		return array( 'sporsmal', $svar, array() );
-	}
-	if ( false !== strpos( $tekst, 'Oppgaven din nå: skriv utkastet til ROS og DPIA' ) ) {
-		$steg = 'ros-utkast';
-		usleep( 1500000 );
-		$d = ros_data();
-		$d['risikoer'] = array_slice( $d['risikoer'], 0, 4 );
-		return array( $steg, json_encode( $d, JSON_UNESCAPED_UNICODE ), array() );
-	}
-	if ( false !== strpos( $tekst, 'Oppgaven din nå: rett utkastet og ferdigstill' ) && false !== strpos( $tekst, 'Utkastet ditt, slik du leverte det' ) ) {
-		$steg = 'ros-revisjon';
-		usleep( 1500000 );
-		$d = ros_data();
-		$d['behandling'] = "- Lagt til to risikoer etter innspill fra motpartsleseren.\n- Fjernet et avsnitt om ISO-sertifisering etter innspill fra pragmatikeren, fordi det er god praksis og ikke et krav.";
-		$d['melding'] = "Vurderingen er klar. Personvernombudet må gi råd før verktøyet tas i bruk.";
-		return array( $steg, json_encode( array( 'svar' => $d ), JSON_UNESCAPED_UNICODE ), array() );
-	}
-	if ( false !== strpos( $tekst, 'Gjeldende versjon av vurderingen' ) ) {
-		$steg = 'ros-endring';
-		usleep( 1000000 );
-		$d = ros_data( true );
-		unset( $d['risikoer'] ); // Tester at risikoene beholdes når modellen utelater dem.
-		$d['behandling'] = '- Endret konklusjonen.';
-		$d['melding'] = 'Konklusjonen er endret.';
-		return array( $steg, json_encode( $d, JSON_UNESCAPED_UNICODE ), array() );
-	}
-	if ( false !== strpos( $tekst, 'Oppgaven din nå: fyll ut skjemaet til ROS- og DPIA-verktøyet' ) ) {
-		$steg = 'ros-skjema';
-		usleep( 800000 );
-		return array( $steg, json_encode( array(
-			'system' => array( 'kategori' => 'Digitalt læremiddel', 'art6' => 'e', 'formal' => 'Lesetrening på mellomtrinnet.', 'brukere' => array( 'Elever', 'Lærere', 'Ukjent' ), 'innlogging' => array( 'Feide' ), 'plattform' => array( 'Nettleser' ), 'registrerte' => array( 'Elever' ), 'kategorier' => array( 'Navn', 'Læringsanalyse, progresjon og bruksdata' ), 'saerlige' => array( 'Ingen' ), 'lagringssted' => 'Irland (ikke kontrollert)', 'nodvendighet' => 'Verktøyet dekker et reelt behov.', 'antall' => '600' ),
-			'leverandor' => array( 'navn' => 'Lesesenteret AS', 'land' => 'Norge', 'dba' => 'signert', 'tredjeland' => 'ja', 'overforingsgrunnlag' => array( 'EU–US Data Privacy Framework' ), 'kiTrening' => 'uavklart', 'underleverandorer' => array( array( 'navn' => 'Support Inc.', 'tjeneste' => 'Brukerstøtte', 'land' => 'USA', 'grunnlag' => 'DPF' ) ), 'sjekk' => array( array( 'punkt' => 'instruks', 'svar' => 'ja', 'kommentar' => 'Punkt 3' ), array( 'punkt' => 'underlev', 'svar' => 'vetikke' ), array( 'punkt' => 'tull', 'svar' => 'ja' ) ) ),
-		), JSON_UNESCAPED_UNICODE ), array() );
 	}
 	if ( false !== strpos( $tekst, 'Oppgaven din nå: les saken og lag arbeidsplanen' ) ) {
 		$steg = 'plan';

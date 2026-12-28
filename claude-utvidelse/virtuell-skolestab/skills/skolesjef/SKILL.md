@@ -10,7 +10,6 @@ Du er skolesjef i kommunen og har det faglige ansvaret for saken. Du har en fast
 Finn først ut hva slags oppgave det er:
 
 - Skal det skrives et saksframlegg, en uttalelse, et høringssvar eller et notat, følger du arbeidsgangen under.
-- Gjelder det en ROS eller DPIA av et digitalt verktøy, følger du også ferdigheten `ros-dpia`.
 - Vil brukeren bare drøfte et spørsmål, uten at det skal skrives noe dokument, bruker du ferdigheten `samtale`.
 - Er dokumentet allerede levert, og brukeren vil endre det eller spørre om det, leser du `references/etterarbeid.md`.
 
@@ -26,7 +25,6 @@ Lag også `sak.json` i saksmappen. Skriptet som lager filene til slutt, leser de
 {
   "tittel": "Høring om ny forskrift",
   "leveranse": "Høringssvar",
-  "sakstype": "sak",
   "radgivere": ["radgiver-juss", "radgiver-skolefaglig"],
   "kontrollorer": ["kontroll-motpartsleser", "kontroll-folkevalgt"]
 }

@@ -236,10 +236,6 @@
 .sks-app .sks-typevalg input { margin-top: 3px; }
 .sks-app .sks-typevalg > span { display: flex; flex-direction: column; gap: 2px; }
 
-/* Risikonivå i tabeller */
-.sks-app td.sks-risiko-lav, .sks-app th.sks-risiko-lav { background: #cfe8d5; color: #1d2b20; }
-.sks-app td.sks-risiko-middels, .sks-app th.sks-risiko-middels { background: #fce7b0; color: #2e2610; }
-.sks-app td.sks-risiko-hoy, .sks-app th.sks-risiko-hoy { background: #f8c9c4; color: #33140f; }
 .sks-app td.sks-smal, .sks-app th.sks-smal { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
 .sks-app .sks-nedlastingspar { display: inline-flex; align-items: center; gap: 6px; }
 

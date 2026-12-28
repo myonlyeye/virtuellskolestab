@@ -1,6 +1,6 @@
 # Virtuell skolestab
 
-En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar, notater og ROS/DPIA av digitale verktøy. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
+En WordPress-utvidelse (en blokk) der en skolesjef og en stab av rådgivere og kontrollører skriver saksdokumenter for oppvekstsektoren ved hjelp av språkmodeller: saksframlegg, uttalelser, høringssvar og notater. Den har også en samtale med staben der det ikke skrives noe dokument. Den brukes i Randaberg kommune og kjører på en egen, lukket VPS i EU/EØS. Bare ansatte har tilgang.
 
 Brukeren er fagperson i oppvekstsektoren og ikke utvikler. Forklar endringer i vanlig språk. Si tydelig fra om noe er usikkert eller ikke testet.
 
@@ -21,7 +21,7 @@ All tekst skrives på norsk bokmål som er tenkt på norsk og ikke oversatt fra 
 ## Mappene
 
 - `virtuell-skolestab/` er selve utvidelsen. Det er bare denne mappen som lastes opp til WordPress.
-- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malene og filene i `references/` som gjelder roller, skriveregler og ROS-felt, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B23 i beslutningsloggen).
+- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malene og filene i `references/` som gjelder roller og skriveregler, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B23 i beslutningsloggen).
 - `tests/` er testmiljøet: en falsk modelltjener, oppsett av et lokalt WordPress og testskriptene.
 - `docs/` har beslutningsloggen.
 - `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting. `bin/pakk-claude.sh` lager pakken til Claude.
@@ -34,7 +34,6 @@ Filene i `virtuell-skolestab/includes/`:
 - `class-rest.php` har REST-rutene under `virtuell-skolestab/v1`. `tilstand()` er alt nettleseren får vite om en sak.
 - `class-sak.php` lagrer sakene som en privat posttype, `sks_sak`. Filene til hver sak ligger i en egen mappe under `uploads/virtuell-skolestab/`, med undermappene `kilder`, `notater`, `ut`, `logg` og `versjoner`.
 - `class-samtale.php` håndterer spørsmål til staben i ferdige saker og sakstypen `samtale`.
-- `class-ros.php` håndterer sakstypen `ros-dpia`: kriteriene, risikotabellen, matrisen, tiltaksplanen og malen.
 - `class-roller.php`, `roller-data.php` og `roller-tillegg.php` inneholder skolesjefen, rådgiverne og kontrollørene med instruksene sine. Felles skriveregler står i `felles_regler()` og `formregel()`.
 - `class-motor.php`, `class-ai-engine.php` og `class-gemini.php` står for modellkallene. Alt går gjennom oppsettet i AI Engine, og utvidelsen har ingen egne API-nøkler. Google-miljøer kalles direkte med Gemini-API-et, alltid med `store: false`. Claude får adaptiv tenkning og `output_config.effort` gjennom filteret `mwai_anthropic_body`. Hvis modellen avviser det, gjøres kallet på nytt uten filteret.
 - `class-docx.php` lager Word-filene, `class-tekstuttrekk.php` henter tekst ut av opplastede filer, og `class-gjest.php` styrer gjestetilgangen.
@@ -50,13 +49,13 @@ I en samtale svarer skolesjefen i stegene `samtale:N:vurder`, `samtale:N:innspil
 
 ### Svarformatet fra modellene
 
-Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som `===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===`, `===DATA===` og `===STAB===`. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Grunnen er at modellene noen ganger leverte et JSON-skjelett med «...» i hvert felt i stedet for teksten. `ufullstendig()` og `skolesjef_med_kontroll()` fanger slike svar og ber om et nytt forsøk. Ikke gå tilbake til lange tekstfelt i JSON.
+Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som `===DOKUMENT===`, `===BEHANDLING===`, `===MELDING===` og `===STAB===`. Instruksen bygges med `svarformat()`, og svaret leses med `seksjoner()`. Grunnen er at modellene noen ganger leverte et JSON-skjelett med «...» i hvert felt i stedet for teksten. `ufullstendig()` og `skolesjef_med_kontroll()` fanger slike svar og ber om et nytt forsøk. Ikke gå tilbake til lange tekstfelt i JSON.
 
 ## Det brukeren har bestemt
 
-- Grensesnittet skal ikke vise kostnader, ha sideoverskrift eller ha eksport til ROS-appen.
+- Grensesnittet skal ikke vise kostnader eller ha sideoverskrift.
 - Modellene velges bare i AI Engine. Skolesjefen og rådgiverne har hvert sitt tenkenivå.
-- ROS/DPIA-malen i `class-ros.php` er standard, så lenge brukeren ikke laster opp en egen mal.
+- Staben lager ikke lenger ROS og DPIA av digitale verktøy (fjernet i 1.9.0, se B25). Ikke legg det inn igjen uten at brukeren ber om det.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).

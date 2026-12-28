@@ -17,7 +17,6 @@ SKRIPT = UTVIDELSE / "skills/skolesjef/scripts"
 sys.path.insert(0, str(SKRIPT))
 sys.dont_write_bytecode = True
 import docx_bygger  # noqa: E402
-import ros  # noqa: E402
 import stab  # noqa: E402
 
 feil = 0
@@ -57,15 +56,6 @@ with tempfile.TemporaryDirectory() as tmp:
     docx_bygger.lag((HER / "eksempel.md").read_text(encoding="utf-8"), tmp / "eksempel-py.docx", "Tittel & 'test'")
     like_docx("Eksempelet", tmp / "eksempel-php.docx", tmp / "eksempel-py.docx")
 
-    tekst = (HER / "ros-tekst.md").read_text(encoding="utf-8")
-    data = json.loads((HER / "ros-data.json").read_text(encoding="utf-8"))
-    r = ros.normaliser(tekst, data)
-    sak = {"tittel": "T", "verktoy": "Fjellapp", "leverandor": "Fjellapp AS", "kommune": "Fjellbygda"}
-    for navn, fikk in (("ros", ros.render(r)), ("lev", ros.leverandorsporsmal_dok(r, sak)), ("uavklart", ros.uavklart_dok(r, sak))):
-        sjekk(f"ROS-teksten «{navn}» er lik", fikk == (tmp / f"{navn}-php.md").read_text(encoding="utf-8"))
-    docx_bygger.lag(ros.render(r), tmp / "ros-py.docx", "ROS")
-    like_docx("ROS", tmp / "ros-php.docx", tmp / "ros-py.docx")
-
     svar = [(lambda p: "helt" if not p else "feil" if p[1] else "merk")(stab.ufullstendig(*d)) for d in dokumenter]
     fasit = json.loads((tmp / "ufullstendig-php.json").read_text())
     sjekk("Kontrollen av hele dokumenter er lik", svar == fasit, f"{svar} mot {fasit}")
@@ -93,7 +83,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # En vanlig sak fra ferdig dokument til versjon 2.
     m = tmp / "sak"
     (m / "notater").mkdir(parents=True)
-    (m / "sak.json").write_text(json.dumps({"tittel": "Høring", "leveranse": "Høringssvar", "sakstype": "sak", "radgivere": ["radgiver-juss"], "kontrollorer": ["kontroll-pragmatiker"]}), encoding="utf-8")
+    (m / "sak.json").write_text(json.dumps({"tittel": "Høring", "leveranse": "Høringssvar", "radgivere": ["radgiver-juss"], "kontrollorer": ["kontroll-pragmatiker"]}), encoding="utf-8")
     for n in ("radgiver-juss", "kontroll-pragmatiker"):
         (m / f"notater/{n}.md").write_text("# Notat\n\nInnhold.", encoding="utf-8")
     (m / "arbeidsplan.md").write_text("# Plan\n", encoding="utf-8")
@@ -115,24 +105,6 @@ with tempfile.TemporaryDirectory() as tmp:
     kode, ut = kjor("ferdig", m, "--instruks", "Kortere sammendrag")
     sjekk("En gammel språkvask overtar ikke for en ny versjon", "Endret." in (m / "versjoner/v3.md").read_text() and not (m / "ut/horingssvar-klarsprak.docx").exists(), ut)
 
-    # En ROS-sak med feil i dataene, og så med riktige data.
-    m = tmp / "ros"
-    (m / "notater").mkdir(parents=True)
-    (m / "sak.json").write_text(json.dumps({"tittel": "Fjellapp", "leveranse": "ROS og DPIA", "sakstype": "ros-dpia", "verktoy": "Fjellapp", "leverandor": "Fjellapp AS", "kommune": "Fjellbygda", "radgivere": [], "kontrollorer": []}), encoding="utf-8")
-    (m / "arbeidsplan.md").write_text("# Plan\n", encoding="utf-8")
-    shutil.copy(HER / "ros-tekst.md", m)
-    darlig = json.loads(json.dumps(data))
-    darlig["risikoer"][0]["s"] = 7
-    darlig["kriterier"].pop()
-    (m / "ros-data.json").write_text(json.dumps(darlig), encoding="utf-8")
-    kode, ut = kjor("ros", m, "utkast")
-    sjekk("Feil i risikoregisteret blir funnet", kode == 1 and "«s»" in ut and "hindrer" in ut, ut)
-    shutil.copy(HER / "ros-data.json", m)
-    kode, ut = kjor("ros", m, "utkast")
-    kode2, ut2 = kjor("ros", m, "dokument")
-    kode3, ut3 = kjor("ferdig", m)
-    navn = {f.name for f in (m / "ut").iterdir()} if (m / "ut").exists() else set()
-    sjekk("ROS-saken gir vurderingen og de to ekstra dokumentene", (kode, kode2, kode3) == (0, 0, 0) and {"ros-og-dpia.docx", "sporsmal-til-leverandoren.docx", "pastander-som-ma-kontrolleres.docx"} <= navn, ut + ut2 + ut3)
     if len(sys.argv) > 1:
         shutil.copytree(m / "ut", sys.argv[1], dirs_exist_ok=True)
         shutil.copy(tmp / "eksempel-py.docx", sys.argv[1])

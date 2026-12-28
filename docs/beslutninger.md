@@ -8,7 +8,7 @@ Når du tar en ny beslutning, legger du den til nederst med neste nummer. Endrer
 
 ## Sakens livsløp og hvor ting ligger
 
-Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak`, `ros-dpia` eller `samtale`.
+Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak` eller `samtale`. Saker fra før 1.9.0 kan ha `ros-dpia` (B25).
 
 Etter det driver nettleseren saken framover (se B5). `tilstand()` i `class-rest.php` regner ut alt nettleseren trenger, også hvilke steg som kan startes (`neste`). Nettleseren starter hvert steg med `POST /saker/{id}/kjor`, og `SKS_Orkestrering::kjor()` sender det videre til riktig `steg_*`-funksjon.
 
@@ -35,7 +35,7 @@ Sakens mappe ligger under `uploads/virtuell-skolestab/`, eller under `SKS_LAGRIN
 - `kilder/`: de opplastede filene og teksten som er hentet ut av dem (`<fil>.txt`).
 - `arbeidsplan.md`, `utkast.md` og `dokument.md`: skolesjefens plan, utkast og ferdige dokument.
 - `notater/`: ett notat per rådgiver og kontrollør, klarspråkendringene og innspillene i samtaler (`samtale-<nr>-<rolle>.md`).
-- `versjoner/`: hver versjon av dokumentet (`vN.md`, og for ROS-saker `vN-ros.json`).
+- `versjoner/`: hver versjon av dokumentet (`vN.md`).
 - `ut/`: Word- og Markdown-filene til nedlasting.
 - `logg/`: de rå svarene fra modellene. Det første stedet å lete når noe går galt.
 
@@ -169,6 +169,8 @@ Andre steder i arbeidsgangen gjelder dette:
 
 ## B13. ROS og DPIA har en egen sakstype med tabellene bygd av utvidelsen
 
+**Opphevet i 1.9.0, se B25.** Teksten under står for historikkens skyld.
+
 **Beslutning.** I ROS-saker (`ros-dpia`, `class-ros.php`) leverer skolesjefen dokumentet med plassholdere som `[[KRITERIER]]`, `[[RISIKOTABELL]]`, `[[RISIKOMATRISE]]`, `[[TILTAKSPLAN]]` og `[[UAVKLART]]`. Risikoene, tiltakene og vurderingene leverer han som strukturerte data under `===DATA===`. Utvidelsen bygger tabellene, fargene (`{{lav}}`, `{{middels}}` og `{{hoy}}`), sorteringen etter kategori og nummereringen. I tillegg lages to egne dokumenter: spørsmål til leverandøren og påstander som må kontrolleres. Kriteriene for når DPIA kreves, følger WP248.
 
 **Hvorfor.** Tabeller som modellen skriver selv, blir ujevne, og numrene stemmer ikke med rekkefølgen. Med data og maler blir de like hver gang. Mangler et felt i et nytt svar, beholdes verdien fra forrige versjon (`normaliser()`).
@@ -279,13 +281,13 @@ Et spørsmål direkte til en rådgiver eller kontrollør er ett steg, `samtale:N
 
 ## B23. Claude-utvidelsen har kilden sin i dette repoet og lages delvis fra WordPress-koden
 
-**Beslutning.** Kilden til Claude-utvidelsen ligger i `claude-utvidelse/virtuell-skolestab/` (desember 2026). Skriptet `bin/bygg-claude-utvidelse.php` lager agentene, rolleinstruksene, skrivereglene, malene og forklaringen av ROS-feltene fra PHP-koden. Ferdighetene (`SKILL.md`) og Python-skriptene er skrevet for hånd. De to utgavene har samme versjonsnummer.
+**Beslutning.** Kilden til Claude-utvidelsen ligger i `claude-utvidelse/virtuell-skolestab/` (desember 2026). Skriptet `bin/bygg-claude-utvidelse.php` lager agentene, rolleinstruksene, skrivereglene og malen fra PHP-koden. Ferdighetene (`SKILL.md`) og Python-skriptene er skrevet for hånd. De to utgavene har samme versjonsnummer.
 
 **Hvorfor.** Claude-utvidelsen var på versjon 1.0.0 mens WordPress-utvidelsen var kommet til 1.8.0. Den manglet rådgiveren for informasjonssikkerhet, pragmatikeren, ROS/DPIA, samtaler, versjoner og regelen om prosa. Brukeren ba om at de to skulle samsvare igjen. Når rollene bare endres ett sted, glir de ikke fra hverandre på nytt.
 
 **Detaljer som må bestå:**
 
-- Word-filene og ROS-tabellene lages av Python-skript som er skrevet om fra `class-docx.php` og `class-ros.php`, fordi Claude ikke alltid har PHP. `tests/claude-utvidelse/test.py` sammenligner resultatet med PHP-klassene del for del. Endres den ene, må den andre endres.
+- Word-filene lages av et Python-skript som er skrevet om fra `class-docx.php`, fordi Claude ikke alltid har PHP. `tests/claude-utvidelse/test.py` sammenligner resultatet med PHP-klassen del for del. Endres den ene, må den andre endres.
 - Byggeskriptet stopper hvis en setning det skal bytte ut i en rolle, er endret. Da må skriptet oppdateres.
 - Claude skriver dokumentene rett til filer og trenger ikke markørlinjene (B10). Kontrollen av at dokumentet er helt, ligger i `stab.py`.
 - WordPress-utgaven er fortsatt den som gjelder når de to er ulike.
@@ -307,6 +309,19 @@ Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i 
 **Vurdert.** Å bygge det samme i WordPress-utvidelsen vil holde saksdokumentene på kommunens server, men da må serveren overta styringen av stegene fra nettleseren (B5). Det er det riktige valget hvis løsningen skal brukes i ekte saker.
 
 **Ikke prøvd.** Ferdigheten er ikke kjørt mot en ekte innboks ennå.
+
+## B25. ROS og DPIA er fjernet
+
+**Beslutning.** Sakstypen `ros-dpia` er tatt ut av både WordPress-utvidelsen og Claude-utvidelsen (1.9.0). Det gjelder `class-ros.php`, risikotabellene, standardmalen, fargekodene i tabeller, feltene i skjemaet, ferdigheten `ros-dpia` og testene.
+
+**Hvorfor.** Brukeren sa at ROS/DPIA-vurderingen ikke er i bruk lenger.
+
+**Det som er beholdt:**
+
+- Rådgiverne for personvern og informasjonssikkerhet (B12) og pragmatikeren (B11). De brukes også i vanlige saker. Personvernrådgiveren vurderer fortsatt om en sak krever at kommunen gjør en DPIA, fordi det er et lovkrav. Rådgiveren for informasjonssikkerhet har ikke lenger ROS som oppgave.
+- `uten_fargekoder()` i `class-orkestrering.php`. Den fjerner fargekoder som `{{hoy}}` fra eldre vurderinger, slik at de kan åpnes og lastes ned til de slettes automatisk. Funksjonen kan tas bort når ingen slike saker finnes lenger.
+
+**Vil noen ha funksjonen tilbake,** ligger den siste utgaven i git-historikken, i versjon 1.8.0.
 
 ## Åpne spørsmål
 

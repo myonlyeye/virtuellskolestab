@@ -60,7 +60,6 @@ Se også etter meldinger som står som `Arbeider`. En annen kjøring kan arbeide
 Sett `Arbeider` på meldingen før du begynner. Avgjør hva avsenderen vil ha:
 
 - **Et dokument** (saksframlegg, uttalelse, høringssvar eller notat): følg ferdigheten `skolesjef`.
-- **En vurdering av et digitalt verktøy:** følg ferdighetene `skolesjef` og `ros-dpia`.
 - **Råd eller svar på et spørsmål:** følg ferdigheten `samtale`, og skriv svaret rett i e-posten.
 - **En endring i noe staben har levert,** eller et spørsmål om det: hent saken fra Disk og følg `references/etterarbeid.md` i ferdigheten `skolesjef`.
 
@@ -82,7 +81,7 @@ Last opp til sakens mappe:
 
 - hoveddokumentet, både som Google-dokument og som Word-fil
 - de andre Word-filene fra `ut/`, og ZIP-filen
-- undermappen `arbeidsfiler` med `saksbestilling.md`, `sak.json`, `arbeidsplan.md`, `utkast.md`, `dokument.md`, `notater/`, `versjoner/` og ROS-filene. Du trenger dem når avsenderen ber om endringer senere, for den midlertidige mappen forsvinner etter kjøringen.
+- undermappen `arbeidsfiler` med `saksbestilling.md`, `sak.json`, `arbeidsplan.md`, `utkast.md`, `dokument.md`, `notater/` og `versjoner/`. Du trenger dem når avsenderen ber om endringer senere, for den midlertidige mappen forsvinner etter kjøringen.
 
 Ta aldri bort eller overskriv filer fra en tidligere versjon. Nye versjoner av dokumentene får versjonsnummeret i navnet. Arbeidsfilene laster du opp på nytt med samme navn, og når du henter en sak, er det den nyeste av dem som gjelder.
 

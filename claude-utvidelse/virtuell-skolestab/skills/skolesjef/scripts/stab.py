@@ -2,13 +2,10 @@
 """Hjelpeverktøyet til skolesjefen. Trenger bare Python 3.8 eller nyere.
 
   stab.py sjekk FIL [--forrige FIL]   Er dokumentet helt, eller står det «...» der teksten skulle vært?
-  stab.py ros SAKSMAPPE utkast        Lager utkast.md av ros-tekst.md og ros-data.json
-  stab.py ros SAKSMAPPE dokument      Lager dokument.md på samme måte
   stab.py ferdig SAKSMAPPE            Lagrer ny versjon og lager Word-, Markdown- og ZIP-filene i ut/
         [--instruks "det som ble bedt om"]
 
-Saksmappen må ha sak.json med feltene tittel, leveranse, sakstype (sak eller ros-dpia),
-radgivere og kontrollorer. ROS-saker har også verktoy, leverandor og kommune.
+Saksmappen må ha sak.json med feltene tittel, leveranse, radgivere og kontrollorer.
 """
 
 import argparse
@@ -22,9 +19,8 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import docx_bygger  # noqa: E402
-import ros as rosverktoy  # noqa: E402
 
-NAVN = rosverktoy.FELLES["rollenavn"]
+NAVN = json.loads((pathlib.Path(__file__).parent / "rollenavn.json").read_text(encoding="utf-8"))
 
 
 def les(sti):
@@ -59,17 +55,7 @@ def filnavn(tekst):
 
 
 def til_nedlasting(md):
-    md = re.sub(r"^[ \t]*<<<SIDESKIFT>>>[ \t]*$", "---", md, flags=re.M)
-    return re.sub(r"\{\{(?:lav|middels|hoy)\}\}", "", md).rstrip() + "\n"
-
-
-def les_ros(mappe, etterledd=""):
-    tekstfil = mappe / f"ros-tekst{etterledd}.md"
-    try:
-        data = json.loads(les(mappe / "ros-data.json"))
-    except json.JSONDecodeError as e:
-        sys.exit(f"FEIL: ros-data.json er ikke gyldig JSON: {e}")
-    return les(tekstfil), data
+    return re.sub(r"^[ \t]*<<<SIDESKIFT>>>[ \t]*$", "---", md, flags=re.M).rstrip() + "\n"
 
 
 def kommando_sjekk(a):
@@ -81,40 +67,18 @@ def kommando_sjekk(a):
     return 1 if problem[1] else 0
 
 
-def kommando_ros(a):
-    mappe = pathlib.Path(a.saksmappe)
-    tekst, data = les_ros(mappe)
-    problem = ufullstendig(tekst)
-    meldinger = ([f"FEIL: {problem[0]}."] if problem else []) + rosverktoy.kontroller(tekst, data)
-    print("\n".join(meldinger))
-    if any(m.startswith("FEIL") for m in meldinger):
-        return 1
-    ut = mappe / f"{a.hva}.md"
-    ut.write_text(rosverktoy.render(rosverktoy.normaliser(tekst, data)), encoding="utf-8")
-    print(f"Laget {ut}")
-    return 0
-
-
 def kommando_ferdig(a):
     mappe = pathlib.Path(a.saksmappe)
     sak = json.loads(les(mappe / "sak.json"))
-    er_ros = sak.get("sakstype") == "ros-dpia"
     ut = mappe / "ut"
     versjoner = mappe / "versjoner"
     versjoner.mkdir(exist_ok=True)
 
     klar = mappe / "dokument-klarsprak.md"
     # En språkvask som er eldre enn teksten den bygger på, gjelder en tidligere versjon.
-    stamme = "ros-tekst" if er_ros else "dokument"
-    vasket, kilde = mappe / f"{stamme}-klarsprak.md", mappe / f"{stamme}.md"
-    if vasket.exists() and kilde.exists() and vasket.stat().st_mtime < kilde.stat().st_mtime:
+    if klar.exists() and (mappe / "dokument.md").exists() and klar.stat().st_mtime < (mappe / "dokument.md").stat().st_mtime:
         print("Merk: språkvasken er eldre enn dokumentet og er ikke tatt med.")
-        vasket.unlink()
-    if er_ros and not vasket.exists() and klar.exists():
         klar.unlink()
-    if er_ros and (mappe / "ros-tekst-klarsprak.md").exists():
-        tekst, data = les_ros(mappe, "-klarsprak")
-        klar.write_text(rosverktoy.render(rosverktoy.normaliser(tekst, data)), encoding="utf-8")
     dokument = les(mappe / "dokument.md")
     for navn, innhold in (("dokument.md", dokument),) + ((("dokument-klarsprak.md", les(klar)),) if klar.exists() else ()):
         problem = ufullstendig(innhold, dokument)
@@ -129,10 +93,6 @@ def kommando_ferdig(a):
     if not siste or les(versjoner / f"v{siste}.md") != gjeldende:
         siste += 1
         (versjoner / f"v{siste}.md").write_text(gjeldende, encoding="utf-8")
-        if er_ros:
-            kilde = mappe / "ros-tekst-klarsprak.md"
-            shutil.copy(kilde if kilde.exists() else mappe / "ros-tekst.md", versjoner / f"v{siste}-ros-tekst.md")
-            shutil.copy(mappe / "ros-data.json", versjoner / f"v{siste}-ros-data.json")
         with open(versjoner / "historikk.md", "a", encoding="utf-8") as f:
             f.write(f"- Versjon {siste}: {a.instruks or 'første ferdige versjon'}\n")
 
@@ -161,10 +121,6 @@ def kommando_ferdig(a):
     lag(dokument, slug, tittel)
     if klar.exists():
         lag(les(klar), f"{slug}-klarsprak", tittel)
-    if er_ros:
-        ros = rosverktoy.normaliser(*les_ros(mappe))
-        lag(rosverktoy.leverandorsporsmal_dok(ros, sak), "sporsmal-til-leverandoren", "Spørsmål til leverandøren")
-        lag(rosverktoy.uavklart_dok(ros, sak), "pastander-som-ma-kontrolleres", "Påstander og forutsetninger som må kontrolleres")
     lag(samling("Notater fra staben", sak.get("radgivere") or []), "radgivernotater", "Notater fra staben")
     kontroll = samling("Kontrollørenes merknader", sak.get("kontrollorer") or [])
     if (mappe / "notater/klarsprak-endringer.md").exists():
@@ -190,10 +146,6 @@ def main():
     s.add_argument("fil")
     s.add_argument("--forrige")
     s.set_defaults(kjor=kommando_sjekk)
-    s = u.add_parser("ros")
-    s.add_argument("saksmappe")
-    s.add_argument("hva", choices=("utkast", "dokument"))
-    s.set_defaults(kjor=kommando_ros)
     s = u.add_parser("ferdig")
     s.add_argument("saksmappe")
     s.add_argument("--instruks", default="")

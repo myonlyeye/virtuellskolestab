@@ -15,7 +15,6 @@ function apply_filters( $navn, $verdi ) {
 	return $verdi;
 }
 require SKS_MAPPE . 'includes/class-roller.php';
-require SKS_MAPPE . 'includes/class-ros.php';
 
 $ut = $argv[1] ?? $rot . '/claude-utvidelse/virtuell-skolestab';
 
@@ -62,7 +61,7 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 	if ( 'radgiver-klarsprak' === $id ) {
 		$t = bytt( $t, 'Lever den språkvaskede teksten i sin helhet, slik at skolesjefen kan sammenligne den med originalen.', 'Lagre hele den språkvaskede teksten i en ny fil ved siden av originalen, med -klarsprak i filnavnet, slik at skolesjefen kan sammenligne. Skriv teksten fra første til siste linje, aldri «resten er uendret».', $id );
 		$t = bytt( $t, 'Lag også en kort liste over endringene, og marker der', 'Skriv også en kort liste over endringene i `notater/klarsprak-endringer.md`, og marker der', $id );
-		$t .= "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå. Markører som [[RISIKOTABELL]] skal stå urørt på sin egen linje.";
+		$t .= "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå.";
 	} elseif ( 'kontroll' === $r['type'] ) {
 		$t = bytt( $t, 'Svar med funnene i Markdown', "Skriv funnene i {$notat}", $id );
 	} else {
@@ -78,27 +77,5 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 skriv( "{$ut}/skills/skolesjef/references/roller.md", $samlet );
 skriv( "{$ut}/skills/skolesjef/references/skriveregler.md", "# Skriveregler\n\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' ) );
 skriv( "{$ut}/skills/skolesjef/assets/saksframlegg-mal.md", SKS_Roller::saksframlegg_mal() );
-skriv( "{$ut}/skills/ros-dpia/assets/ros-mal.md", SKS_Ros::mal() );
-
-// Forklaringen av feltene i risikoregisteret er den samme som modellene får i WordPress-utvidelsen.
-$felt = SKS_Ros::feltinstruks();
-$fra  = strpos( $felt, '- «risikoer»' );
-if ( false === $fra ) {
-	fwrite( STDERR, "Fant ikke feltforklaringen i class-ros.php.\n" );
-	exit( 1 );
-}
-skriv( "{$ut}/skills/ros-dpia/references/ros-data.md", "# Feltene i ros-data.json\n\nFilen er ett JSON-objekt med disse feltene. Skriptet lager tabellene, fargene og nummereringen av dem.\n\n" . substr( $felt, $fra ) );
-skriv(
-	"{$ut}/skills/skolesjef/scripts/ros-felles.json",
-	json_encode(
-		array(
-			'markorer'     => SKS_Ros::MARKORER,
-			'kriterier'    => SKS_Ros::kriterier(),
-			'kategorier'   => SKS_Ros::kategorier(),
-			'anbefalinger' => SKS_Ros::anbefalinger(),
-			'rollenavn'    => $navn,
-		),
-		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT
-	)
-);
+skriv( "{$ut}/skills/skolesjef/scripts/rollenavn.json", json_encode( $navn, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
 echo count( $navn ) . " roller, malene og skrivereglene er skrevet til {$ut}\n";

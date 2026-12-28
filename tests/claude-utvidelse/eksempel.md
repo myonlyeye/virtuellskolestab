@@ -28,8 +28,8 @@ Elevtallet går ned, men `prognosen` er usikker. Se [veilederen](https://example
 | År | Elever | Merknad | Kilde |
 |---|:---:|---|---|
 | 2024 | 312 | Telling i oktober<br>med to rader | GSI |
-| 2030 | {{hoy}}248 | En lang merknad om at framskrivingen bygger på hovedalternativet og er usikker for de minste kretsene | SSB \| tabell |
-| 2035 | {{lav}} |
+| 2030 | 248 | En lang merknad om at framskrivingen bygger på hovedalternativet og er usikker for de minste kretsene | SSB \| tabell |
+| 2035 |  |
 
 | A | B | C | D | E | F | G |
 |--|--|--|--|--|--|--|

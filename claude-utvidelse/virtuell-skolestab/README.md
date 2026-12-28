@@ -5,7 +5,6 @@ En skolesjef med en fast stab av rådgivere og kontrollører som utreder saker f
 ## Ferdighetene
 
 - `skolesjef` leder arbeidet fra arbeidsplan til ferdig dokument, og tar imot endringer og spørsmål etterpå.
-- `ros-dpia` lager en samlet ROS og DPIA av et digitalt verktøy.
 - `samtale` lar deg drøfte et spørsmål med staben uten at det skrives noe dokument.
 - `ny-sak` gjør klar en saksmappe med bestilling.
 - `epost-oppdrag` behandler oppdrag som er sendt på e-post til stabens egen Google-konto. Den trenger koblingene til Gmail og Google Disk.
@@ -16,7 +15,7 @@ Staben har elleve rådgivere, tre kontrollører og en klarspråkrådgiver.
 
 I Claude Code og i Cowork arbeider rådgiverne som egne agenter, flere samtidig. Start med `/virtuell-skolestab:ny-sak`, legg dokumentene i `kilder/`, og sett i gang skolesjefen med `/virtuell-skolestab:skolesjef`. I vanlig chat gjør skolesjefen rådgivernes arbeid selv, én rolle om gangen, etter de samme instruksene.
 
-Word-filene og ROS-tabellene lages av `skills/skolesjef/scripts/stab.py`, som bare trenger Python.
+Word-filene lages av `skills/skolesjef/scripts/stab.py`, som bare trenger Python.
 
 ## Data
 

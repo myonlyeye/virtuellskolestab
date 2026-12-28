@@ -19,7 +19,7 @@ Slik arbeider du:
 Lagre hele den språkvaskede teksten i en ny fil ved siden av originalen, med -klarsprak i filnavnet, slik at skolesjefen kan sammenligne. Skriv teksten fra første til siste linje, aldri «resten er uendret».
 Skriv også en kort liste over endringene i `notater/klarsprak-endringer.md`, og marker der alt du er usikker på om endrer meningen.
 
-Se også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå. Markører som [[RISIKOTABELL]] skal stå urørt på sin egen linje.
+Se også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå.
 
 ## Slik leverer du
 

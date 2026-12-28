@@ -10,7 +10,6 @@ import re
 import zipfile
 
 BUNNTEKST = "Utarbeidet med KI-støtte i Virtuell skolestab. Kontroller fakta, tall og lovhenvisninger før bruk."
-FARGER = {"lav": "CFE8D5", "middels": "FCE7B0", "hoy": "F8C9C4"}
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -40,7 +39,6 @@ def _sum(tall):
 
 
 def _ren(t):
-    t = re.sub(r"^\{\{(?:lav|middels|hoy)\}\}", "", t)
     t = t.replace("**", "").replace("__", "").replace("`", "")
     return re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
 
@@ -181,14 +179,9 @@ class Bygger:
             x += "<w:tr>" + ("<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>" if r == 0 else "<w:trPr><w:cantSplit/></w:trPr>")
             for k in range(kolonner):
                 tekst = celler[k] if k < len(celler) else ""
-                fyll = "DCE6F2" if r == 0 else None
-                m = re.match(r"^\{\{(lav|middels|hoy)\}\}", tekst)
-                if m:
-                    fyll = FARGER[m[1]]
-                    tekst = tekst[len(m[0]):]
                 x += f'<w:tc><w:tcPr><w:tcW w:w="{bredder[k]}" w:type="dxa"/>'
-                if fyll:
-                    x += f'<w:shd w:val="clear" w:color="auto" w:fill="{fyll}"/>'
+                if r == 0:
+                    x += '<w:shd w:val="clear" w:color="auto" w:fill="DCE6F2"/>'
                 x += "</w:tcPr>"
                 fmt = {"sz": 19} if kolonner >= 6 else {}
                 if r == 0:
