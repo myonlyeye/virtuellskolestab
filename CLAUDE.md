@@ -21,9 +21,10 @@ All tekst skrives på norsk bokmål som er tenkt på norsk og ikke oversatt fra 
 ## Mappene
 
 - `virtuell-skolestab/` er selve utvidelsen. Det er bare denne mappen som lastes opp til WordPress.
+- `claude-utvidelse/virtuell-skolestab/` er den samme staben som utvidelse i Claude. Agentene, malene og filene i `references/` som gjelder roller, skriveregler og ROS-felt, lages av `bin/bygg-claude-utvidelse.php` og skal ikke endres for hånd (se B23 i beslutningsloggen).
 - `tests/` er testmiljøet: en falsk modelltjener, oppsett av et lokalt WordPress og testskriptene.
 - `docs/` har beslutningsloggen.
-- `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting.
+- `bin/pakk.sh` lager `dist/virtuell-skolestab-<versjon>.zip` til opplasting. `bin/pakk-claude.sh` lager pakken til Claude.
 
 ## Slik er utvidelsen bygd opp
 
@@ -85,6 +86,8 @@ Modell-attrappen kjenner igjen stegene på overskriftene i instruksene, for ekse
 - `avvis-store` gjør at modellen avviser `store`.
 - `claude-uten-effort` gjør at Claude-attrappen avviser `effort`.
 
+`python3 tests/claude-utvidelse/test.py` kontrollerer at Claude-utvidelsen er oppdatert og gir de samme dokumentene som WordPress-utvidelsen. Den trenger ikke testnettstedet.
+
 Når du legger til en funksjon, skal du lage en test for den på samme måte, og helst også en test i nettleseren.
 
 ## Ny versjon
@@ -92,7 +95,8 @@ Når du legger til en funksjon, skal du lage en test for den på samme måte, og
 1. Øk versjonsnummeret i `virtuell-skolestab/virtuell-skolestab.php`, både i `Version:` og i `SKS_VERSJON`, og i `Stable tag` i `readme.txt`.
 2. Skriv en ny del i endringsloggen i `readme.txt`.
 3. Kjør `php -l` på PHP-filene, `node --check virtuell-skolestab/assets/app.js` og testene.
-4. Lag pakken med `bin/pakk.sh`. Brukeren laster den opp i WordPress under Utvidelser → Legg til ny → Last opp, og velger å erstatte den gamle versjonen.
+4. Øk versjonsnummeret i `claude-utvidelse/virtuell-skolestab/.claude-plugin/plugin.json`, kjør `php bin/bygg-claude-utvidelse.php`, og ta stilling til om ferdighetene i Claude-utvidelsen må endres på samme måte.
+5. Lag pakken med `bin/pakk.sh`. Brukeren laster den opp i WordPress under Utvidelser → Legg til ny → Last opp, og velger å erstatte den gamle versjonen.
 
 ## Forslag som ikke er avgjort
 

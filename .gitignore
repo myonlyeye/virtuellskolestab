@@ -26,3 +26,6 @@ dist/
 
 .DS_Store
 Thumbs.db
+
+# Python lager disse når skriptene kjøres.
+__pycache__/

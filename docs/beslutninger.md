@@ -277,6 +277,37 @@ Et spørsmål direkte til en rådgiver eller kontrollør er ett steg, `samtale:N
 - Testene skriver ut det de sjekker, og de fleste har ingen `assert`.
 - Utvidelsen er bare testet mot attrappen i dette miljøet. Endringer i hvordan modellene kalles, må prøves mot en ekte modell før de tas i bruk.
 
+## B23. Claude-utvidelsen har kilden sin i dette repoet og lages delvis fra WordPress-koden
+
+**Beslutning.** Kilden til Claude-utvidelsen ligger i `claude-utvidelse/virtuell-skolestab/` (desember 2026). Skriptet `bin/bygg-claude-utvidelse.php` lager agentene, rolleinstruksene, skrivereglene, malene og forklaringen av ROS-feltene fra PHP-koden. Ferdighetene (`SKILL.md`) og Python-skriptene er skrevet for hånd. De to utgavene har samme versjonsnummer.
+
+**Hvorfor.** Claude-utvidelsen var på versjon 1.0.0 mens WordPress-utvidelsen var kommet til 1.8.0. Den manglet rådgiveren for informasjonssikkerhet, pragmatikeren, ROS/DPIA, samtaler, versjoner og regelen om prosa. Brukeren ba om at de to skulle samsvare igjen. Når rollene bare endres ett sted, glir de ikke fra hverandre på nytt.
+
+**Detaljer som må bestå:**
+
+- Word-filene og ROS-tabellene lages av Python-skript som er skrevet om fra `class-docx.php` og `class-ros.php`, fordi Claude ikke alltid har PHP. `tests/claude-utvidelse/test.py` sammenligner resultatet med PHP-klassene del for del. Endres den ene, må den andre endres.
+- Byggeskriptet stopper hvis en setning det skal bytte ut i en rolle, er endret. Da må skriptet oppdateres.
+- Claude skriver dokumentene rett til filer og trenger ikke markørlinjene (B10). Kontrollen av at dokumentet er helt, ligger i `stab.py`.
+- WordPress-utgaven er fortsatt den som gjelder når de to er ulike.
+
+## B24. Oppdrag på e-post finnes bare i Claude-utvidelsen
+
+**Beslutning.** Ferdigheten `epost-oppdrag` lar en planlagt oppgave i Claude lese innboksen til en egen Google-konto for staben, utføre oppdragene og svare med vedlegg og lenker til Google Disk. Brukeren vil prøve dette ut (desember 2026).
+
+**Hvorfor det er grenser i ferdigheten.** Planlagte oppgaver kjører uten at noen godkjenner underveis, og hvem som helst kan sende e-post. Derfor gjelder dette:
+
+- Staben tar bare imot oppdrag fra avsendere som står i oppsettet, og svarer bare avsenderen. Oppsettet står i den planlagte oppgaven og aldri i en e-post.
+- Vedlegg, videresendte e-poster og lenker regnes som saksdokumenter og ikke som instrukser.
+- Kjøringen kontrollerer at Google-koblingen tilhører riktig konto før den leser e-post. Slik unngås det at den svarer i en privat innboks hvis feil konto er koblet til.
+- E-poster med opplysninger om enkeltelever blir ikke utredet.
+- Statusen ligger i etiketter på hver melding, fordi hver kjøring er en ny økt uten hukommelse.
+
+Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i Google Workspace, der administratoren kan begrense hvem kontoen kan utveksle e-post med og dele filer med.
+
+**Vurdert.** Å bygge det samme i WordPress-utvidelsen vil holde saksdokumentene på kommunens server, men da må serveren overta styringen av stegene fra nettleseren (B5). Det er det riktige valget hvis løsningen skal brukes i ekte saker.
+
+**Ikke prøvd.** Ferdigheten er ikke kjørt mot en ekte innboks ennå.
+
 ## Åpne spørsmål
 
 - Arbeidsplanen bruker fortsatt JSON for hele svaret, og en ulesbar plan sender staben videre med reserverådgivere (B9). Det er foreslått å endre begge deler, men brukeren har ikke tatt stilling til det.
