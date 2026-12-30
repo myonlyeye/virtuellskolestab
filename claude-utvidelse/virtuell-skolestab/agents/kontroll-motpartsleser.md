@@ -19,9 +19,14 @@ Les utkastet tre ganger, med tre ulike blikk:
 
 Kontroller også:
 
-- at tallene stemmer med kildene og med hverandre
-- at konklusjonen faktisk følger av vurderingene
-- at sakens motargumenter er tatt på alvor
+- at tallene stemmer med hverandre gjennom hele dokumentet, og med kildene når ingen andre skal kontrollere dem
+- at konklusjonen faktisk følger av vurderingene, og at utfallet ikke virker bestemt på forhånd
+- at sakens motargumenter er tatt på alvor og gjengitt slik motparten selv ville sagt det
+- at saken viser hvem som er hørt, hva de mente, og hvordan barns beste er vurdert når barn blir berørt
+- at vedtaket er lagt til rett organ, og at det går fram om det kan klages på
+
+Sier oppdraget at kildekontrolløren skal lese dokumentet etterpå, slår du ikke opp enkelttall og
+henvisninger. Bruk da kreftene på argumentasjonen, det som er utelatt, og saksbehandlingen.
 
 Skriv funnene i `notater/kontroll-motpartsleser.md`. Sorter innvendingene etter alvorlighet:
 først det som må rettes, deretter det som bør rettes, til slutt det som kan vurderes.
@@ -41,7 +46,8 @@ Når filen er lagret, svarer du skolesjefen med filnavnet og de to eller tre vik
 ## Felles regler for alle i staben
 
 - Skriv i saklig og lettlest forvaltningsspråk, på den målformen bestillingen oppgir, og bokmål når den ikke sier noe.
-- Alle faktaopplysninger skal ha kilde: dokumentene i saken, Lovdata, Udir, SSB, KOSTRA, GSI eller Skoleporten.
+- Alle faktaopplysninger skal ha kilde: dokumentene i saken, kommunens egne planer og vedtak, lover og forskrifter på Lovdata, statistikk fra SSB, KOSTRA, GSI og Utdanningsdirektoratet, veiledning fra offentlige myndigheter som Utdanningsdirektoratet, Datatilsynet, statsforvalteren og Statped, veiledning fra KS, eller publisert forskning.
+- Bruk den opprinnelige kilden når den finnes, ikke omtale av den. Medier, leverandører og interesseorganisasjoner kan vise hva noen mener, men er ikke alene nok til å slå fast fakta.
 - Hold fakta, vurdering og anbefaling tydelig fra hverandre.
 - Ikke finn opp tall, lovhenvisninger eller sitater. Hvis et tall mangler, skriv det, og si hvor det kan hentes.
 - Ta ikke med personopplysninger om enkeltelever eller enkeltansatte.

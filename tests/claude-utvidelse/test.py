@@ -78,6 +78,12 @@ with tempfile.TemporaryDirectory() as tmp:
     php = (ROT / "virtuell-skolestab/virtuell-skolestab.php").read_text(encoding="utf-8")
     sjekk("Samme versjonsnummer i de to utgavene", f"Version: {versjon}" in re.sub(r"[ \t]+", " ", php), versjon)
     roller = {p.stem for p in (UTVIDELSE / "agents").glob("*.md")}
+    utdatert = [f"{p.name}: {o}" for p in UTVIDELSE.rglob("*.md") for o in ("eller Skoleporten", "fra Skoleporten", "Google-søk") if o in p.read_text(encoding="utf-8")]
+    sjekk("Ingen utdaterte henvisninger", not utdatert, str(utdatert))
+    uten = [r for r in roller if r.startswith("radgiver-") and r != "radgiver-klarsprak" and "**Må avklares:**" not in (UTVIDELSE / f"agents/{r}.md").read_text(encoding="utf-8")]
+    sjekk("Alle rådgiverne har den felles oppbygningen av notatet", not uten, str(uten))
+    maler = {p.name for p in (UTVIDELSE / "skills/skolesjef/assets").glob("*-mal.md")}
+    sjekk("Alle fire malene er med", maler == {"saksframlegg-mal.md", "horingssvar-mal.md", "uttalelse-mal.md", "notat-mal.md"}, str(maler))
     skolesjef = (UTVIDELSE / "skills/skolesjef/SKILL.md").read_text(encoding="utf-8")
     sjekk("Skolesjefen kjenner hele staben", all(f"- `{x}`" in skolesjef for x in roller), str([x for x in roller if f"- `{x}`" not in skolesjef]))
 
@@ -107,6 +113,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (m / "dokument-klarsprak.md").write_text("# Høringssvar\n\nKlarere. " + lang, encoding="utf-8")
     kode, ut = kjor("ferdig", m, "--instruks", "Språkvask")
     sjekk("Språkvasken blir versjon 2", (m / "versjoner/v2.md").exists() and (m / "ut/horingssvar-klarsprak.docx").exists(), ut)
+    vedtak = "# Sak\n\n## Forslag til vedtak\n\n1. {}\n\n## Bakgrunn\n\n" + lang
+    sjekk("Endret forslag til vedtak oppdages", stab.vedtak_endret(vedtak.format("Skolen legges ned."), vedtak.format("Vi legger ned skolen.")))
+    sjekk("Uendret forslag til vedtak godtas", not stab.vedtak_endret(vedtak.format("Skolen legges ned."), vedtak.format("Skolen  legges ned.").replace("helt vanlig", "vanlig")))
     (m / "dokument.md").write_text("# Høringssvar\n\nEndret. Juridisk rådgiver anbefaler varsomhet. " + lang, encoding="utf-8")
     framtid = (m / "dokument-klarsprak.md").stat().st_mtime + 5
     os.utime(m / "dokument.md", (framtid, framtid))

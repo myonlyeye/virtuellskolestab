@@ -24,7 +24,7 @@ class SKS_Gemini {
 	 *
 	 * @param array $a {
 	 *   modell, system, deler (liste med Gemini-parts), json_skjema (array|null),
-	 *   nettsok (bool), apne_sider (bool), tenkning ('', low, medium, high), maks_tokens (int|null)
+	 *   nettsok (bool), apne_sider (int), tenkning ('', low, medium, high), maks_tokens (int|null)
 	 * }
 	 * @return array{tekst:string,kilder:array,bruk:array,avkortet:bool,modell:string}
 	 * @throws Exception Ved feil fra API-et.
@@ -59,7 +59,7 @@ class SKS_Gemini {
 		}
 		if ( ! empty( $a['nettsok'] ) ) {
 			$kropp['tools'] = array( array( 'googleSearch' => new stdClass() ) );
-			// Søket gir bare utdrag. Kildekontrolløren må kunne åpne sidene og lese dem.
+			// Søket gir bare utdrag. Roller som bygger på ordlyden, må kunne åpne sidene og lese dem.
 			if ( ! empty( $a['apne_sider'] ) ) {
 				$kropp['tools'][] = array( 'urlContext' => new stdClass() );
 			}

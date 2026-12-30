@@ -32,7 +32,7 @@ Kommunestyret – møtedato [dato]
 ## Vurdering
 
 [Administrasjonens vurdering. Gjengi argumentene for og imot på en rettferdig måte,
-og forklar hvordan de er veid mot hverandre.]
+vei dem mot hverandre, og vis hva som ble avgjørende. Anbefalingen skal følge av vurderingen.]
 
 ### Barns beste
 

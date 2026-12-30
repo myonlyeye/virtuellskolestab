@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -14,7 +14,7 @@ Blokken «Virtuell skolestab» gir innloggede brukere et skjema der de laster op
 1. Skolesjefen leser saken, lager en arbeidsplan og gir rådgiverne hvert sitt oppdrag. Saken kan stoppe her, slik at saksbehandleren svarer på inntil tre spørsmål fra skolesjefen, endrer oppdragene og tar bort eller legger til rådgivere før staben settes i gang.
 2. Rådgiverne utreder parallelt (økonomi, juss, skolefag, spesialpedagogikk, personvern, informasjonssikkerhet, barns rettigheter og skolemiljø, personal, samfunnsplan, kvalitet og data, flerspråklige elever).
 3. Skolesjefen kvalitetssikrer notatene og kan sende inntil tre rådgivere tilbake med oppfølgingsspørsmål.
-4. Skolesjefen skriver utkastet etter malen for saksframlegg.
+4. Skolesjefen skriver utkastet etter malen for leveransen: saksframlegg, uttalelse, høringssvar eller notat.
 5. Motpartsleseren og den folkevalgte leseren går gjennom utkastet. Pragmatikeren leser også utkastet når personvern eller informasjonssikkerhet er med i staben, eller når saksbehandleren ber om det.
 6. Skolesjefen retter, begrunner det som ikke er tatt til følge, og ferdigstiller.
 7. Er det krysset av for kildekontroll, slår kildekontrolløren opp kildene i det ferdige dokumentet. Er en kilde ikke å finne, eller sier den noe annet, retter skolesjefen dokumentet før det leveres.
@@ -22,7 +22,7 @@ Blokken «Virtuell skolestab» gir innloggede brukere et skjema der de laster op
 9. Etterpå kan saksbehandleren be skolesjefen om endringer. Hver endring blir en ny versjon som kan sammenlignes med den forrige, lastes ned som Word-fil eller gjøres til gjeldende igjen.
 10. Resultatet lastes ned som Word-dokumenter (dokumentet, rådgivernotatene, kontrollørenes merknader og arbeidsplanen) og som en ZIP-fil med alt, også Markdown.
 
-Rolleinstruksene er hentet ordrett fra Claude-utvidelsen. Personvern er avgrenset mot den nye rådgiveren for informasjonssikkerhet, og pragmatikeren er lagt til som kontrollør (se includes/roller-tillegg.php).
+Rolleinstruksene er de samme som i Claude-utvidelsen.
 
 = Personvern og informasjonssikkerhet =
 
@@ -85,6 +85,17 @@ Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini
 Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
 
 == Endringer ==
+
+= 1.12.0 =
+* Arbeidsinstruksene til alle rollene er gått gjennom. Skoleporten, som er lagt ned, og begrepet spesialundervisning er byttet ut, og juristen ser etter om reglene er endret eller skal endres.
+* Rådgiverne for juss, personvern og barns rettigheter kan nå åpne nettsidene de finner, og ikke bare søke. Notatene deres viser hvilke sider som ble åpnet. Arbeidet deres kan derfor ta litt lengre tid.
+* Alle rådgiverne merker det de ikke har fått kontrollert, med «(ikke kontrollert mot kilde)». Merket følger med inn i dokumentet. Kildekontrolløren tar det bort når den har bekreftet opplysningen.
+* Notatene er bygd opp likt: kort svar, svar på hvert spørsmål, usikkerhet og det som må avklares. Rådgiverne vet hvem andre som er med, og hva de skal overlate til hverandre.
+* Skolesjefen veier argumentene før den konkluderer. Administrasjonens foreløpige standpunkt blir prøvd kritisk. Viser utredningen noe annet, følger anbefalingen utredningen, og du får beskjed i meldingen. Er du uenig, kan du be om en endring.
+* Egne maler for høringssvar, uttalelse og notat.
+* Økonomi skiller mellom engangskostnader og årlige kostnader. Informasjonssikkerhet skriver ikke lenger full risikoanalyse i vanlige saker. Barns rettigheter skriver aldri at barn er hørt uten at det står i dokumentene.
+* Den folkevalgte leseren ser om hvert vedtakspunkt kan stemmes over og gjennomføres. Pragmatikeren foreslår ikke å stryke motargumenter, kilder eller usikkerhet. Motpartsleseren overlater tall og henvisninger til kildekontrolløren når den er med.
+* Språkvasken endrer ikke forslaget til vedtak. Skjer det likevel, settes den opprinnelige ordlyden tilbake.
 
 = 1.11.0 =
 * Ny kontrollør: Kildekontrolløren slår opp lovhenvisninger, tall, sitater og rapporter i det ferdige dokumentet. Du krysser av i skjemaet for om den skal være med. Avkryssingen er slått på fra start.

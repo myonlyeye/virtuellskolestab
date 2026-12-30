@@ -82,7 +82,7 @@ class SKS_Motor {
 	 * @param array  $a    system, deler (array( 'text' => … ) eller array( 'dokument' => indeks );
 	 *                     tekst merket 'felles' => true er likt for alle forespørslene i saken og
 	 *                     legges først, slik at leverandøren kan bufre det), json_skjema, nettsok, tenkning,
-	 *                     apne_sider (modellen kan åpne nettsidene den finner, ikke bare søke).
+	 *                     apne_sider (hvor mange nettsider modellen kan åpne; 0 betyr at den bare kan søke).
 	 */
 	public static function generer( $id, $hvem, array $a ) {
 		$m = self::for( $hvem );
@@ -118,7 +118,7 @@ class SKS_Motor {
 					'deler'       => $deler,
 					'json_skjema' => $a['json_skjema'] ?? null,
 					'nettsok'     => ! empty( $a['nettsok'] ),
-					'apne_sider'  => ! empty( $a['nettsok'] ) && ! empty( $a['apne_sider'] ),
+					'apne_sider'  => ! empty( $a['nettsok'] ) ? (int) ( $a['apne_sider'] ?? 0 ) : 0,
 				)
 			);
 			$svar['motor'] = $m;
@@ -157,7 +157,7 @@ class SKS_Motor {
 				'filer'    => $filer,
 				'json'     => ! empty( $a['json_skjema'] ),
 				'nettsok'  => ! empty( $a['nettsok'] ) && empty( $a['json_skjema'] ),
-				'apne_sider' => ! empty( $a['nettsok'] ) && ! empty( $a['apne_sider'] ),
+				'apne_sider' => ! empty( $a['nettsok'] ) ? (int) ( $a['apne_sider'] ?? 0 ) : 0,
 				'tenkning' => $a['tenkning'] ?? '',
 			)
 		);
