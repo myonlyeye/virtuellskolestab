@@ -327,7 +327,7 @@ class SKS_Innstillinger {
 			<?php endif; ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Nettsøk', 'virtuell-skolestab' ); ?></th>
-				<td><label><input type="checkbox" name="<?php echo esc_attr( $navn ); ?>[nettsok]" value="1" <?php checked( $v['nettsok'] ); ?>> <?php esc_html_e( 'La rådgiverne og motpartsleseren søke på nettet (for lovtekst, veiledere og statistikk), når modellen kan det.', 'virtuell-skolestab' ); ?></label></td>
+				<td><label><input type="checkbox" name="<?php echo esc_attr( $navn ); ?>[nettsok]" value="1" <?php checked( $v['nettsok'] ); ?>> <?php esc_html_e( 'La rådgiverne, motpartsleseren og kildekontrolløren søke på nettet (for lovtekst, veiledere og statistikk), når modellen kan det. Uten nettsøk kan kildekontrolløren bare kontrollere mot sakens dokumenter.', 'virtuell-skolestab' ); ?></label></td>
 			</tr>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'I bruk nå', 'virtuell-skolestab' ); ?></th>

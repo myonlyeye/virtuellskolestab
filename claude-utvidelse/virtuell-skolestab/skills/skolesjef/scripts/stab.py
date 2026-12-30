@@ -62,6 +62,7 @@ STABSOMTALE = re.compile("|".join((
     r"\bnotat(?:et|ene|a)?\s+(?:fra|frå)\s+(?:staben|" + RADGIVER + "|" + FAGFELT + ")",
     r"\bmotpartsleser",
     r"\bpragmatikeren\b",
+    r"\bkildekontrollør",
     r"\bfolkevalgt\s+leser",
     r"\bkontrollør(?:ene|ane)\b",
     r"\b(?:skole|skule)stab(?:en)?\b",
@@ -93,6 +94,19 @@ def meld_stabsomtale(dokument):
     if funn:
         print("Merk: disse setningene ser ut til å vise til den virtuelle staben. Skriv dem om som kommunens egen vurdering:")
         print("\n".join(f"  - {s}" for s in funn))
+
+
+def kildestans(notat):
+    """Forklaring på hvorfor kildekontrollen stanser leveransen, eller None når den er klar."""
+    linjer = [l for l in notat.splitlines() if l.strip()]
+    if not linjer:
+        return "notatet fra kildekontrollen mangler"
+    svar = re.sub(r"[`*#_]", "", linjer[0]).strip().rstrip(".").lower()
+    if svar == "konklusjon: stanset":
+        return "kildekontrollen har stanset dokumentet"
+    if svar not in ("konklusjon: klar", "konklusjon: klar med forbehold"):
+        return "den første linjen i notatet fra kildekontrollen er ikke en gyldig konklusjon"
+    return None
 
 
 def filnavn(tekst):
@@ -133,6 +147,17 @@ def kommando_ferdig(a):
         if problem and problem[1]:
             print(f"FEIL i {navn}: {problem[0]}. Skriv hele dokumentet før du lager filene.")
             return 1
+
+    if "kontroll-kilder" in (sak.get("kontrollorer") or []):
+        kildenotat = mappe / "notater" / "kontroll-kilder.md"
+        stans = kildestans(les(kildenotat))
+        if stans:
+            print(f"FEIL: {stans}. Rett eller stryk opplysningene, og la kildekontrolløren lese på nytt.")
+            return 1
+        if kildenotat.stat().st_mtime < (mappe / "dokument.md").stat().st_mtime:
+            print("Merk: dokumentet er endret etter kildekontrollen. Nye tall, sitater, lovhenvisninger og kilder må kontrolleres.")
+    else:
+        print("Merk: kildene i dokumentet er ikke kontrollert av kontroll-kilder.")
 
     # Alle versjonene beholdes, og ingenting overskrives.
     gjeldende = les(klar) if klar.exists() else dokument

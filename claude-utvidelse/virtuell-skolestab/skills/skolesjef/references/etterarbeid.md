@@ -6,7 +6,7 @@ Hver endring gir en ny versjon, og de gamle versjonene i `versjoner/` røres ald
 
 1. Les det gjeldende dokumentet. Finnes `dokument-klarsprak.md`, er det den teksten brukeren har lest, og da bygger du på den. Er dokumentet ufullstendig, bygger du på `utkast.md` og merknadene fra kontrollørene.
 2. Gjør endringene, og la resten av teksten stå som den er. Skriv hele dokumentet i `dokument.md`, fra tittelen til siste linje. Hold på kildene, og ikke finn opp nye tall, lovhenvisninger eller sitater. Dokumentet skal ikke vise til staben, så setninger som gjør det, skriver du om samtidig.
-3. Trenger endringen ny utredning, gir du den rådgiveren det gjelder, et nytt oppdrag. Kontrollørene leser bare på nytt når vurderingen eller anbefalingen er endret vesentlig.
+3. Trenger endringen ny utredning, gir du den rådgiveren det gjelder, et nytt oppdrag. Kontrollørene leser bare på nytt når vurderingen eller anbefalingen er endret vesentlig. Unntaket er `kontroll-kilder`, som alltid kontrollerer nye eller endrede tall, sitater, lovhenvisninger og kilder.
 4. Kjør språkvasken på nytt bare hvis brukeren vil ha den. Ellers sletter du den gamle `dokument-klarsprak.md`.
 5. Kjør `stab.py ferdig <saksmappe> --instruks "<det brukeren ba om>"`.
 6. Fortell kort hva du endret, og om det var noe du ikke kunne gjøre. Vil en endring gjøre saken faglig uforsvarlig eller ubalansert, eller krever den opplysninger du ikke har, gjør du det du kan, og sier fra.

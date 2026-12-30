@@ -291,3 +291,11 @@
 .sks-tilsak { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .9rem 0; padding: .8rem 1rem; border: 1px dashed var(--sks-linje); border-radius: 8px; }
 .sks-tilsak p { margin: .15rem 0 0; }
 .sks-innspill h6 { text-transform: none; letter-spacing: normal; font-weight: 700; }
+
+/* Kildekontrollen */
+.sks-avkryss .sks-hjelp { display: block; }
+.sks-godkjenning .sks-utvid { margin: .5rem 0; }
+.sks-godkjenning.sks-kildestans { border-color: #f8c9c4; background: #fff8f7; }
+.sks-godkjenning.sks-kildestans h4 { color: #912018; }
+.sks-resultat.sks-resultat-varsel { border-color: #fedf89; background: #fffcf5; }
+.sks-resultat.sks-resultat-varsel h4 { color: #93370d; }

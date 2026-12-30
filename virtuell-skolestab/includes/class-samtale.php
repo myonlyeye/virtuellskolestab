@@ -148,6 +148,9 @@ class SKS_Samtale {
 	 * kontrollørene og klarspråkrådgiveren når de har levert noe.
 	 */
 	public static function roller( $id ) {
+		if ( SKS_Orkestrering::er_kildekontroll( $id ) ) {
+			return array();
+		}
 		if ( SKS_Orkestrering::er_samtale( $id ) ) {
 			$ut = array(
 				array(
@@ -163,7 +166,7 @@ class SKS_Samtale {
 					'type'  => 'radgiver',
 				);
 			}
-			foreach ( array( 'kontroll-motpartsleser', 'kontroll-folkevalgt', 'kontroll-pragmatiker' ) as $k ) {
+			foreach ( array( 'kontroll-motpartsleser', 'kontroll-folkevalgt', 'kontroll-pragmatiker', SKS_Kildekontroll::ROLLE ) as $k ) {
 				if ( SKS_Roller::finnes( $k ) ) {
 					$ut[] = array(
 						'rolle' => $k,
@@ -191,7 +194,7 @@ class SKS_Samtale {
 				);
 			}
 		}
-		foreach ( SKS_Orkestrering::kontrollorer( $id ) as $k ) {
+		foreach ( SKS_Orkestrering::alle_kontrollorer( $id ) as $k ) {
 			if ( SKS_Sak::finnes( $id, 'notater/' . $k . '.md' ) ) {
 				$ut[] = array(
 					'rolle' => $k,

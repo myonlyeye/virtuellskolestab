@@ -14,6 +14,11 @@ tests/treg
 tests/treg-sporsmal
 tests/langt-notat
 tests/nevner-radgivere
+tests/kilder-stans
+tests/kilder-stans-alltid
+tests/kilder-forbehold
+tests/kilder-ugyldig
+tests/avvis-apning
 tests/prikker
 tests/sporsmal-feil
 tests/samtale-feil-juss

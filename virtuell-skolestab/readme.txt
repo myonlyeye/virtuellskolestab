@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.11.0
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -17,15 +17,24 @@ Blokken «Virtuell skolestab» gir innloggede brukere et skjema der de laster op
 4. Skolesjefen skriver utkastet etter malen for saksframlegg.
 5. Motpartsleseren og den folkevalgte leseren går gjennom utkastet. Pragmatikeren leser også utkastet når personvern eller informasjonssikkerhet er med i staben, eller når saksbehandleren ber om det.
 6. Skolesjefen retter, begrunner det som ikke er tatt til følge, og ferdigstiller.
-7. Klarspråkrådgiveren kan gå gjennom språket til slutt.
-8. Etterpå kan saksbehandleren be skolesjefen om endringer. Hver endring blir en ny versjon som kan sammenlignes med den forrige, lastes ned som Word-fil eller gjøres til gjeldende igjen.
-9. Resultatet lastes ned som Word-dokumenter (dokumentet, rådgivernotatene, kontrollørenes merknader og arbeidsplanen) og som en ZIP-fil med alt, også Markdown.
+7. Er det krysset av for kildekontroll, slår kildekontrolløren opp kildene i det ferdige dokumentet. Er en kilde ikke å finne, eller sier den noe annet, retter skolesjefen dokumentet før det leveres.
+8. Klarspråkrådgiveren kan gå gjennom språket til slutt.
+9. Etterpå kan saksbehandleren be skolesjefen om endringer. Hver endring blir en ny versjon som kan sammenlignes med den forrige, lastes ned som Word-fil eller gjøres til gjeldende igjen.
+10. Resultatet lastes ned som Word-dokumenter (dokumentet, rådgivernotatene, kontrollørenes merknader og arbeidsplanen) og som en ZIP-fil med alt, også Markdown.
 
 Rolleinstruksene er hentet ordrett fra Claude-utvidelsen. Personvern er avgrenset mot den nye rådgiveren for informasjonssikkerhet, og pragmatikeren er lagt til som kontrollør (se includes/roller-tillegg.php).
 
 = Personvern og informasjonssikkerhet =
 
 Personvernrådgiveren vurderer om behandlingen er lovlig og hvilken risiko den gir for elevene. Rådgiveren for informasjonssikkerhet vurderer trusler, sårbarheter og tiltak for konfidensialitet, integritet og tilgjengelighet. Er begge med, viser personvernrådgiveren til sikkerhetsnotatet i stedet for å gjenta det.
+
+= Kildekontrolløren =
+
+Kildekontrolløren slår opp lovhenvisninger, tall, sitater, forskning og rapporter og ser om kildene finnes, og om de sier det dokumentet bruker dem til. Hver opplysning får vurderingen bekreftet, avvik, ikke funnet, ikke tilgjengelig eller mangler kilde. Er noe galt, stanses dokumentet, og skolesjefen retter. Er det fortsatt stanset etter to rettinger, bestemmer saksbehandleren hva som skal skje. Opplysninger som ikke lot seg kontrollere, merkes med «(ikke kontrollert mot kilde)» i dokumentet.
+
+Med «Kontroller kilder» øverst i skjemaet kan du også få kontrollert en tekst du har fra før. Da får du en rapport, og teksten blir ikke endret.
+
+Kontrollen krever at nettsøk er slått på i innstillingene. Uten nettsøk kan den bare kontrollere mot dokumentene i saken. Med Claude og Gemini kan kildekontrolløren åpne nettsidene, og rapporten viser hvilke sider som ble åpnet. Noen nettsteder slipper ikke slike verktøy inn, og da blir vurderingen «ikke tilgjengelig».
 
 = Pragmatikeren =
 
@@ -76,6 +85,15 @@ Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini
 Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
 
 == Endringer ==
+
+= 1.11.0 =
+* Ny kontrollør: Kildekontrolløren slår opp lovhenvisninger, tall, sitater og rapporter i det ferdige dokumentet. Du krysser av i skjemaet for om den skal være med. Avkryssingen er slått på fra start.
+* Finnes ikke en kilde, eller sier den noe annet enn dokumentet, stanses dokumentet. Skolesjefen retter eller stryker opplysningen, og kildekontrolløren leser på nytt. Er dokumentet fortsatt stanset etter tre kontroller, velger du selv: Gi skolesjefen beskjed om hva som skal gjøres, eller lag dokumentet likevel.
+* Opplysninger som ikke lot seg kontrollere, blir merket med «(ikke kontrollert mot kilde)» i dokumentet og ført opp i meldingen til deg. Ta bort merket når du har kontrollert dem.
+* Nytt valg øverst i skjemaet: «Kontroller kilder». Lim inn eller last opp en tekst du har fra før, og få en rapport om kildene i den. Teksten blir ikke endret.
+* Ber du om endringer i et ferdig dokument, kan du krysse av for at den nye versjonen også skal kontrolleres.
+* En sak med kildekontroll tar lengre tid og bruker mer av modellen enn en sak uten.
+* Versjon 1.10.0 fantes bare som utvidelse i Claude. De to utgavene følger nå hverandre igjen.
 
 = 1.9.1 =
 * Det ferdige dokumentet skal ikke lenger vise til de virtuelle rådgiverne, for eksempel med «skolefaglig rådgiver har pekt på». Skolesjefen skriver vurderingene som kommunens egne og viser til lover, tall og saksdokumenter som kilder. Usikkerhet og faglig tvil skal fortsatt komme fram, men som spørsmål i saken.

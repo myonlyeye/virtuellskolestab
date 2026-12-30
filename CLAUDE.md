@@ -38,6 +38,7 @@ Filene i `virtuell-skolestab/includes/`:
 - `class-rest.php` har REST-rutene under `virtuell-skolestab/v1`. `tilstand()` er alt nettleseren får vite om en sak.
 - `class-sak.php` lagrer sakene som en privat posttype, `sks_sak`. Filene til hver sak ligger i en egen mappe under `uploads/virtuell-skolestab/`, med undermappene `kilder`, `notater`, `ut`, `logg` og `versjoner`.
 - `class-samtale.php` håndterer spørsmål til staben i ferdige saker og sakstypen `samtale`.
+- `class-kildekontroll.php` tolker svaret fra kildekontrolløren, merker opplysninger i dokumentet og skriver beskjeden til saksbehandleren. Stegene ligger i `class-orkestrering.php`. Sakstypen `kildekontroll` kontrollerer en tekst staben ikke har skrevet (B27).
 - `class-roller.php`, `roller-data.php` og `roller-tillegg.php` inneholder skolesjefen, rådgiverne og kontrollørene med instruksene sine. Felles skriveregler står i `felles_regler()` og `formregel()`.
 - `class-motor.php`, `class-ai-engine.php` og `class-gemini.php` står for modellkallene. Alt går gjennom oppsettet i AI Engine, og utvidelsen har ingen egne API-nøkler. Google-miljøer kalles direkte med Gemini-API-et, alltid med `store: false`. Claude får adaptiv tenkning og `output_config.effort` gjennom filteret `mwai_anthropic_body`. Hvis modellen avviser det, gjøres kallet på nytt uten filteret.
 - `class-docx.php` lager Word-filene, `class-tekstuttrekk.php` henter tekst ut av opplastede filer, og `class-gjest.php` styrer gjestetilgangen.
@@ -47,7 +48,7 @@ Filene i `virtuell-skolestab/includes/`:
 
 Serveren gjør ett steg om gangen. `tilstand()` forteller hvilke steg som er klare (`neste`), og `App.prototype.driv()` i `app.js` starter dem med `POST /saker/{id}/kjor` og kjører flere samtidig. Hvert steg har en lås i `wp_options` og en tidsgrense, `UTLOP_SEKUNDER`. Statusen ligger i postmeta: `_sks_o_<nøkkel>` for steg og `_sks_s_<nr>` for spørsmål i samtalen. Når to steg kjører samtidig, skal ikke begge lese, endre og skrive den samme metaverdien. Da skriver hvert steg til sin egen fil, slik innspillene i en samtale gjør.
 
-En vanlig sak går gjennom disse fasene: `plan`, eventuelt `godkjenning`, `utredning` (rådgiverne), `kvalitet` (oppfølgingsspørsmål), `utkast`, `kontroll`, `revisjon`, eventuelt `klarsprak`, og til slutt `dokumenter`. Endringer etter at dokumentet er ferdig, lagres som nye versjoner.
+En vanlig sak går gjennom disse fasene: `plan`, eventuelt `godkjenning`, `utredning` (rådgiverne), `kvalitet` (oppfølgingsspørsmål), `utkast`, `kontroll`, `revisjon`, eventuelt `kildekontroll` (`kildekontroll:N` og `kilderetting:N`, ett steg om gangen), eventuelt `klarsprak`, og til slutt `dokumenter`. Endringer etter at dokumentet er ferdig, lagres som nye versjoner.
 
 I en samtale svarer skolesjefen i stegene `samtale:N:vurder`, `samtale:N:innspill:<rolle>` (høyst tre samtidig) og `samtale:N:svar`. Et direkte spørsmål til en rådgiver eller kontrollør er ett steg, `samtale:N:direkte`.
 
@@ -62,6 +63,7 @@ Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som
 - Sakstypen ROS og DPIA (`ros-dpia`) ble fjernet i versjon 1.9.0 og skal lages i en egen utvidelse. Ikke legg den inn igjen. ROS-saker fra før det åpnes som vanlige saker. Fargemarkørene `{{lav}}`, `{{middels}}` og `{{hoy}}` i tabellene og de to ekstra Word-filene i `steg_dokumenter()` er beholdt for de sakene, og `tests/eldre-ros.py` tester dem.
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
 - Dokumentet som skal ut, skal ikke vise til de virtuelle rådgiverne eller kontrollørene. Vurderingene står som kommunens egne. Regelen ligger i `avsenderregel()`, og `stabsomtale()` finner setninger som bryter den (B24).
+- Kildekontrolløren kan krysses av i skjemaet, og kildekontroll finnes også som egen funksjon i WordPress. I Claude-utvidelsen er kontrollen alltid med (B27).
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).
 
@@ -88,6 +90,8 @@ Modell-attrappen kjenner igjen stegene på overskriftene i instruksene, for ekse
 - `sporsmal-feil` og `samtale-feil-juss` gir tomme svar.
 - `tom-plan` og `darlig-plan` gir en mangelfull arbeidsplan.
 - `nevner-radgivere` gjør at skolesjefen viser til rådgiverne i dokumentet.
+- `kilder-stans`, `kilder-stans-alltid`, `kilder-forbehold` og `kilder-ugyldig` styrer hva kildekontrolløren svarer.
+- `avvis-apning` gjør at modellen ikke kan åpne nettsider.
 - `avvis-store` gjør at modellen avviser `store`.
 - `claude-uten-effort` gjør at Claude-attrappen avviser `effort`.
 

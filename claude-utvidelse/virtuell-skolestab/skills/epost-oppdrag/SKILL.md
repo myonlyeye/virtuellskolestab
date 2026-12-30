@@ -75,6 +75,8 @@ Lag sakens mappe i Disk med en gang, under «Skolestaben – saker», med navnet
 
 Utfør arbeidet etter ferdigheten du valgte, med rådgiverne som agenter.
 
+Er dokumentet fortsatt stanset etter to nye runder med kildekontroll, leverer du det ikke. Fortell avsenderen hvilke opplysninger som ikke lot seg bekrefte, og sett `Stoppet`.
+
 ## 5. Lagre i Google Disk
 
 Last opp til sakens mappe:
@@ -98,7 +100,7 @@ Skriv svaret i vanlig, vennlig tekst uten Markdown-tegn. Det skal inneholde:
 - hva som er levert, og lenken til dokumentet og til sakens mappe i Disk
 - hvilke av de virtuelle rådgiverne og kontrollørene som deltok. De nevnes bare i e-posten og aldri i dokumentet
 - hva du har forutsatt
-- hva avsenderen selv bør kontrollere, særlig tall, lovhenvisninger, sitater og det som er merket «(ikke kontrollert mot kilde)»
+- hva avsenderen selv bør kontrollere, særlig tall, lovhenvisninger, sitater og det som er merket «(ikke kontrollert mot kilde)» eller står under «Må kontrolleres av saksbehandleren» i merknadene fra kildekontrollen
 - at avsenderen kan svare på e-posten for å be om endringer eller stille spørsmål
 
 Avslutt alltid med denne signaturen:

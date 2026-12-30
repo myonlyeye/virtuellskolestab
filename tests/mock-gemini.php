@@ -44,6 +44,29 @@ function til_markorformat( $tekst, $svar ) {
 function lag_svar( $tekst, $system, $er_klarsprak ) {
 	$system = $system . "\n" . $tekst; // Rollen står nå til slutt i meldingen.
 	$kilder = array();
+	if ( false !== strpos( $tekst, '## Oppgaven din nå: kontroller kildene' ) ) {
+		// Uten flagg er alt bekreftet. «kilder-stans» stanser første gang, «kilder-stans-alltid» hver
+		// gang, «kilder-forbehold» gir forbehold, og «kilder-ugyldig» gir et svar uten konklusjon.
+		file_put_contents( __DIR__ . '/siste-kildekontroll.txt', $system );
+		usleep( 1200000 );
+		if ( file_exists( __DIR__ . '/kilder-ugyldig' ) ) {
+			return array( 'kildekontroll', "Alt ser bra ut.", array() );
+		}
+		$for   = false !== strpos( $tekst, '## Merknadene dine fra forrige kontroll' );
+		$stans = file_exists( __DIR__ . '/kilder-stans-alltid' ) || ( file_exists( __DIR__ . '/kilder-stans' ) && ! $for );
+		$forb  = file_exists( __DIR__ . '/kilder-forbehold' );
+		$rad   = "| Elevtallet er 118 | GSI 2025/26 | " . ( $forb ? 'Ikke tilgjengelig' : 'Bekreftet' ) . " | Tabellen for Fjellbygda skule |\n";
+		$rad  .= $stans ? "| Oppdiktet rapport om fådelt skole | Hansen 2021 | Ikke funnet | Lette hos utgiveren og i Oria |\n" : '';
+		$svar  = "Jeg har nå slått opp kildene.\n\n===KONTROLL===\nKonklusjon: " . ( $stans ? 'Stanset' : ( $forb ? 'Klar med forbehold' : 'Klar' ) ) . "\n\n**Må rettes:**\n\n" . ( $stans ? "- Rapporten til Hansen (2021) finnes ikke. Stryk henvisningen." : 'Ingen.' ) . "\n\n**Må kontrolleres av saksbehandleren:**\n\n" . ( $forb ? '- Elevtallet i GSI. Siden krever innlogging.' : 'Ingen.' ) . "\n\n**Alle opplysningene:**\n\n| Opplysning | Oppgitt kilde | Vurdering | Hva jeg fant, og hvor |\n|---|---|---|---|\n" . $rad;
+		$svar .= false !== strpos( $tekst, '===MERK===' ) ? "===MERK===\n" . ( $forb ? '- Fjellbygda skule har 118 elever (GSI 2025/26)' : '' ) . "\n" : '';
+		return array( 'kildekontroll', $svar, array( array( 'web' => array( 'uri' => 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/ghi', 'title' => 'gsi.udir.no' ) ) ) );
+	}
+	if ( false !== strpos( $tekst, '## Oppgaven din nå: rett etter kildekontrollen' ) ) {
+		file_put_contents( __DIR__ . '/siste-kilderetting.txt', $system );
+		usleep( 1200000 );
+		preg_match( '/## Dokumentet ditt\n\n(.*?)\n\n## Merknadene fra kildekontrolløren/s', $tekst, $mm );
+		return array( 'kilderetting', json_encode( array( 'dokument' => $mm[1] ?? 'mangler', 'behandling' => '- Strøket henvisningen til Hansen (2021).' ), JSON_UNESCAPED_UNICODE ), array() );
+	}
 	if ( false !== strpos( $tekst, '## Oppgaven din nå: vurder om du trenger staben' ) ) {
 		file_put_contents( __DIR__ . '/siste-samtale-vurder.txt', $tekst );
 		usleep( 1200000 );
@@ -253,6 +276,14 @@ if ( 'POST' === $m && preg_match( '#^/v1beta/models/([^:]+):generateContent$#', 
 		echo json_encode( array( 'error' => array( 'code' => 400, 'message' => 'Invalid JSON payload received. Unknown name "store": Cannot find field.' ) ) );
 		return;
 	}
+	// Test av reserveløsningen: modellen kan ikke åpne nettsider.
+	$apner = isset( $req['tools'][1]['urlContext'] );
+	if ( file_exists( __DIR__ . '/avvis-apning' ) && $apner ) {
+		loggfor( array( 'type' => 'avviste-apning' ) );
+		http_response_code( 400 );
+		echo json_encode( array( 'error' => array( 'code' => 400, 'message' => "Tool 'url_context' is not supported for this model." ) ) );
+		return;
+	}
 	// Test av ny forsøk: første kall til juristen får 503.
 	if ( false !== strpos( $system . $tekst, '# Din rolle: Juss' ) && ! file_exists( __DIR__ . '/har-gitt-503' ) ) {
 		touch( __DIR__ . '/har-gitt-503' );
@@ -275,6 +306,7 @@ if ( 'POST' === $m && preg_match( '#^/v1beta/models/([^:]+):generateContent$#', 
 		'tenkning'   => $req['generationConfig']['thinkingConfig']['thinkingLevel'] ?? null,
 		'json'       => isset( $req['generationConfig']['responseJsonSchema'] ),
 		'sok'        => isset( $req['tools'] ),
+		'apner'      => $apner,
 		'filer'      => $filer,
 		'tegn'       => strlen( $tekst ),
 		'system_start' => mb_substr( $system, 0, 60 ),
@@ -287,6 +319,12 @@ if ( 'POST' === $m && preg_match( '#^/v1beta/models/([^:]+):generateContent$#', 
 	);
 	if ( $kilder ) {
 		$kandidat['groundingMetadata'] = array( 'groundingChunks' => $kilder, 'webSearchQueries' => array( 'privatskolelova 2-1' ) );
+	}
+	if ( $apner ) {
+		$kandidat['urlContextMetadata'] = array( 'urlMetadata' => array(
+			array( 'retrievedUrl' => 'https://lovdata.no/lov/2003-07-04-84', 'urlRetrievalStatus' => 'URL_RETRIEVAL_STATUS_SUCCESS' ),
+			array( 'retrievedUrl' => 'https://example.org/stengt', 'urlRetrievalStatus' => 'URL_RETRIEVAL_STATUS_PAYWALL' ),
+		) );
 	}
 	$prefiks = __DIR__ . '/prefiks-' . md5( substr( $tekst, 0, 2000 ) . ( $req['systemInstruction']['parts'][0]['text'] ?? '' ) . $t[1] );
 	$bufret  = file_exists( $prefiks ) ? 8000 : 0;

@@ -48,6 +48,10 @@ $saksmappe = "## Slik leverer du\n\n"
 	. "Får du ikke kontrollert en lovtekst, en veileder eller et tall mot kilden, markerer du det med «(ikke kontrollert mot kilde)», slik at saksbehandleren vet hva som må sjekkes.\n\n"
 	. "Når filen er lagret, svarer du skolesjefen med filnavnet og de to eller tre viktigste funnene. Ber skolesjefen om et innspill i en samtale i stedet for et notat, svarer du kort og direkte og lagrer ingen fil.\n";
 
+// Kildekontrolløren merker ikke opplysninger i sitt eget notat, men foreslår at skolesjefen gjør det.
+$saksmappe_kilder = bytt( $saksmappe, 'Får du ikke kontrollert en lovtekst, en veileder eller et tall mot kilden, markerer du det med «(ikke kontrollert mot kilde)», slik', 'Opplysninger du ikke får kontrollert, foreslår du at skolesjefen merker med «(ikke kontrollert mot kilde)» i dokumentet, slik', 'saksmappe' );
+$saksmappe_kilder = bytt( $saksmappe_kilder, 'med filnavnet og de to', 'med filnavnet, konklusjonen og de to', 'saksmappe' );
+
 $samlet = "# Rolleinstrukser\n\n"
 	. "Dette er de samme instruksene som agentene i utvidelsen arbeider etter. Bruk dem når du må gjøre arbeidet til rådgiverne og kontrollørene selv, for eksempel i vanlig chat. Har du ikke tilgang til filer, skriver du notatet som et eget avsnitt i svaret i stedet for å lagre det.\n\n"
 	. "Skrivereglene i `skriveregler.md` gjelder for alle rollene.\n";
@@ -64,6 +68,9 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 		$t .= "\n\nSe også etter formen. Punktlister som inneholder vurderinger eller begrunnelser, skriver du om til løpende tekst med tydelige overganger, og lange deler kan få informative mellomtitler. Lister som ramser opp likeverdige ting, som vedtakspunkter, vilkår og vedlegg, lar du stå.";
 	} elseif ( 'kontroll' === $r['type'] ) {
 		$t = bytt( $t, 'Svar med funnene i Markdown', "Skriv funnene i {$notat}", $id );
+		if ( 'kontroll-kilder' === $id ) {
+			$t = bytt( $t, 'Saksdokumentene får du sammen med oppgaven.', 'Saksdokumentene ligger i `kilder/`.', $id );
+		}
 	} else {
 		$t = bytt( $t, 'Svar bare med selve notatet i Markdown.', "Skriv notatet i {$notat}.", $id );
 	}
@@ -71,7 +78,7 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 	skriv(
 		"{$ut}/agents/{$id}.md",
 		"---\nname: {$id}\ndescription: " . json_encode( $r['beskrivelse'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
-		. "\ntools: " . ( $verktoy[ $id ] ?? $nett ) . "\nmodel: sonnet\n---\n\n{$t}\n\n{$saksmappe}\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' )
+		. "\ntools: " . ( $verktoy[ $id ] ?? $nett ) . "\nmodel: sonnet\n---\n\n{$t}\n\n" . ( 'kontroll-kilder' === $id ? $saksmappe_kilder : $saksmappe ) . "\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' )
 	);
 }
 skriv( "{$ut}/skills/skolesjef/references/roller.md", $samlet );

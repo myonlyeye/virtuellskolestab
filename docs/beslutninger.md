@@ -8,7 +8,7 @@ Når du tar en ny beslutning, legger du den til nederst med neste nummer. Endrer
 
 ## Sakens livsløp og hvor ting ligger
 
-Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak` eller `samtale`. Saker fra før 1.9.0 kan også ha `ros-dpia` (se B23).
+Saksbehandleren fyller ut skjemaet i blokken, og `POST /saker` oppretter en sak av den private posttypen `sks_sak`. Bestillingen lagres i `_sks_bestilling`, og de opplastede filene kopieres til sakens mappe. Sakstypen står i bestillingen (`sakstype`) og er `sak`, `samtale` eller `kildekontroll`. Saker fra før 1.9.0 kan også ha `ros-dpia` (se B23).
 
 Etter det driver nettleseren saken framover (se B5). `tilstand()` i `class-rest.php` regner ut alt nettleseren trenger, også hvilke steg som kan startes (`neste`). Nettleseren starter hvert steg med `POST /saker/{id}/kjor`, og `SKS_Orkestrering::kjor()` sender det videre til riktig `steg_*`-funksjon.
 
@@ -21,6 +21,7 @@ Metadata på saken:
 | `_sks_mappe` | Navnet på sakens mappe (tilfeldig) |
 | `_sks_plan` | Arbeidsplanen tolket: rådgivere, oppdrag og spørsmål |
 | `_sks_kontrollorer` | Kontrollørene som ble låst da utkastet ble skrevet |
+| `_sks_kilder` | Rundene i kildekontrollen, rådene fra saksbehandleren og om dokumentet er sluppet videre |
 | `_sks_kvalitet` | Skolesjefens oppfølgingsspørsmål til rådgiverne |
 | `_sks_o_<steg>` | Status, start, feil og forbruk for hvert steg |
 | `_sks_endringer` | Endringene saksbehandleren har bedt om etter at dokumentet var ferdig |
@@ -342,6 +343,25 @@ Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i 
 **Vurdert.** Å bygge det samme i WordPress-utvidelsen vil holde saksdokumentene på kommunens server, men da må serveren overta styringen av stegene fra nettleseren (B5). Det er det riktige valget hvis løsningen skal brukes i ekte saker.
 
 **Ikke prøvd.** Ferdigheten er ikke kjørt mot en ekte innboks ennå.
+
+## B27. Kildekontrolløren leser det ferdige dokumentet og kan stanse det
+
+**Beslutning.** En kildekontrollør (`kontroll-kilder`) slår opp kildene etter revisjonen og før språkvasken (1.11.0). Brukeren utarbeidet rollen i en vanlig Claude-samtale, og Claude-utvidelsen 1.10.0 hadde den først. Instruksen ligger nå i `roller-tillegg.php`, og agenten i Claude lages fra den (B25). I WordPress krysser saksbehandleren av for om den skal være med. I Claude-utvidelsen er den alltid med. Brukeren ville også ha den som en selvstendig funksjon, og det er sakstypen `kildekontroll` i WordPress og ferdigheten `kildekontroll` i Claude.
+
+**Hvorfor.** Språkmodeller lager kilder som ser troverdige ut. Kontrollen kommer til slutt, fordi nye feil kan komme inn når skolesjefen retter. Den skiller mellom kilder som ikke finnes, og kilder den ikke får åpnet, fordi bare det første tyder på at kilden er oppdiktet.
+
+**Slik virker stansen i WordPress.** Dokumentet får høyst tre kontroller med to rettinger mellom. Er det fortsatt stanset, returnerer `venter_pa()` verdien `kilder`, og ingen filer lages. Saksbehandleren gir skolesjefen råd til en ny runde, eller velger å lage dokumentet likevel. Det siste finnes fordi det er saksbehandleren som har ansvaret, og fordi modellen kan ta feil. Meldingen sier da hva som ikke er rettet.
+
+**Detaljer som må bestå:**
+
+- Svaret må ha en gyldig konklusjonslinje. Ellers stopper steget, og det kan prøves på nytt. `tolk()` strammer inn konklusjonen når tabellen viser noe annet, men gjør den aldri mildere.
+- Modellen må kunne åpne sider og ikke bare søke. AI Engine gir ikke Claude det verktøyet, så `class-ai-engine.php` legger til `web_fetch` gjennom et filter og øker tidsgrensen fra fem til femten minutter. Gemini får `urlContext`. Avviser modellen verktøyet, gjøres kallet på nytt uten.
+- Listen over nettsider som ble åpnet, kommer fra svaret fra leverandøren og ikke fra modellens tekst. Den viser om «Bekreftet» kan stemme.
+- Merket «(ikke kontrollert mot kilde)» settes inn av `merk()` ut fra ordrette utdrag. Da slipper modellen å skrive hele dokumentet på nytt, noe som kunne gitt nye feil.
+- Rundene kjøres én om gangen og deler `_sks_kilder`. De må ikke kjøres samtidig.
+- Etter en endring stanser ikke kontrollen dokumentet, fordi det alt er levert. Saksbehandleren får beskjed i meldingen.
+
+**Ikke prøvd.** Kontrollen er bare testet mot attrappen. Hvor godt en ekte modell avslører feil, og om Lovdata og Udir slipper verktøyene inn, må prøves med et dokument der det er lagt inn feil med vilje.
 
 ## Åpne spørsmål
 

@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as tmp:
     funn = stab.stabsomtale((HER / "stabsomtale.md").read_text(encoding="utf-8"))
     fasit = json.loads((tmp / "stabsomtale-php.json").read_text())
     sjekk("Søket etter omtale av staben er likt", funn == fasit, f"{funn} mot {fasit}")
-    sjekk("Søket finner setningene under «Skal finnes» og ingen andre", len(funn) == 14 and not any("ikke finnes" in s for s in funn), str(len(funn)))
+    sjekk("Søket finner setningene under «Skal finnes» og ingen andre", len(funn) == 15 and not any("ikke finnes" in s for s in funn), str(len(funn)))
 
     # De genererte filene skal være oppdatert.
     ny = tmp / "ny"

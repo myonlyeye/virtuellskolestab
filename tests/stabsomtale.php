@@ -14,6 +14,7 @@ $skal = array(
 	'Kilde: notat fra økonomi.',
 	'| Skyss | 400 000 kr | Rådgivernotat |',
 	'Motpartsleseren har innvendt at tallene er gamle.',
+	'Kildekontrolløren fant ikke rapporten.',
 	'Skulefagleg rådgjevar har peikt på dette.',
 	'Staben har vurdert tre alternativer.',
 );

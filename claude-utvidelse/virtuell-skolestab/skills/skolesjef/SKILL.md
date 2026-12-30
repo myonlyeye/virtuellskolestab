@@ -26,7 +26,7 @@ Lag også `sak.json` i saksmappen. Skriptet som lager filene til slutt, leser de
   "tittel": "Høring om ny forskrift",
   "leveranse": "Høringssvar",
   "radgivere": ["radgiver-juss", "radgiver-skolefaglig"],
-  "kontrollorer": ["kontroll-motpartsleser", "kontroll-folkevalgt"]
+  "kontrollorer": ["kontroll-motpartsleser", "kontroll-folkevalgt", "kontroll-kilder"]
 }
 ```
 
@@ -56,6 +56,7 @@ Når utkastet er skrevet:
 - `kontroll-motpartsleser`: leser saken slik en motpart, klageinstans eller journalist ville gjort
 - `kontroll-folkevalgt`: leser saken slik en kommunestyrerepresentant ville gjort
 - `kontroll-pragmatiker`: finner det som kan strykes eller forenkles, og skiller lovkrav fra god praksis
+- `kontroll-kilder`: slår opp kildene i det ferdige dokumentet, og kan stanse leveransen
 - `radgiver-klarsprak`: språkvasker den ferdige teksten
 
 ## Arbeidsgang
@@ -100,11 +101,23 @@ Motpartsleseren og pragmatikeren trekker ofte i hver sin retning. Lovkrav, og de
 
 Skriv i arbeidsplanen under «Behandling av kontrollørenes innvendinger» hva du har rettet, hvilke innvendinger du ikke har tatt til følge, og hvorfor.
 
-### 7. Språkvask
+### 7. Kildekontroll
 
-Skal saken leses av mange, eller ber brukeren om det, lar du `radgiver-klarsprak` gå gjennom `dokument.md`. Resultatet lagres som `dokument-klarsprak.md`. Kontroller at innholdet ikke er endret.
+Send `dokument.md` til `kontroll-kilder` når du er ferdig med å rette, og før språkvasken. Kildekontrolløren skal lese den teksten som faktisk går ut, for nye feil kan komme inn når du retter. Alle dokumenter skal gjennom denne kontrollen, også korte notater. Før opp `kontroll-kilder` i `sak.json`.
 
-### 8. Lag filene
+Den første linjen i `notater/kontroll-kilder.md` er konklusjonen:
+
+- **Stanset:** Rett det som står under «Må rettes», etter det originalen sier. Kan påstanden ikke rettes, stryker du den. Du skal ikke lete fram en annen kilde for å beholde den. Se deretter om vurderingen og anbefalingen fortsatt har dekning, og send dokumentet tilbake til kildekontrolløren. Er det fortsatt stanset etter to nye runder, leverer du ikke dokumentet, men forteller brukeren hvilke opplysninger det gjelder.
+- **Klar med forbehold:** Merk opplysningene det gjelder, med «(ikke kontrollert mot kilde)» i dokumentet, og ta dem med i meldingen til brukeren.
+- **Klar:** Gå videre.
+
+Du endrer aldri konklusjonen selv. Skriptet i punkt 9 lager ingen filer så lenge dokumentet er stanset.
+
+### 8. Språkvask
+
+Skal saken leses av mange, eller ber brukeren om det, lar du `radgiver-klarsprak` gå gjennom `dokument.md`. Resultatet lagres som `dokument-klarsprak.md`. Kontroller at innholdet ikke er endret, og at tall, sitater, lovhenvisninger, kilder og merkingen «(ikke kontrollert mot kilde)» står som før.
+
+### 9. Lag filene
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/skolesjef/scripts/stab.py" ferdig "<saksmappe>"
@@ -116,13 +129,13 @@ Skriptet lister også opp setninger som ser ut til å vise til staben. Skriv dem
 
 Kan du ikke kjøre skriptet, leverer du dokumentet på den måten du ellers kan.
 
-### 9. Meld fra
+### 10. Meld fra
 
-Gi brukeren en kort melding om hva som er levert, hvilke rådgivere som deltok, og hva brukeren selv bør kontrollere før saken sendes ut, særlig tall, lovhenvisninger, sitater og det som er merket «(ikke kontrollert mot kilde)». Alt fra staben er utkast. Si fra om at brukeren kan be om endringer eller spørre staben om arbeidet.
+Gi brukeren en kort melding om hva som er levert, hvilke rådgivere som deltok, og hva brukeren selv bør kontrollere før saken sendes ut, særlig tall, lovhenvisninger, sitater og det som er merket «(ikke kontrollert mot kilde)». Ta med det kildekontrolløren har skrevet under «Må kontrolleres av saksbehandleren». Alt fra staben er utkast. Si fra om at brukeren kan be om endringer eller spørre staben om arbeidet.
 
 ## Når rådgiveragentene ikke er tilgjengelige
 
-I vanlig chat kan du ikke sette i gang rådgiverne som egne agenter. Da gjør du arbeidet selv, én rolle om gangen, etter instruksene i `references/roller.md`. Si hvilke roller du bruker, og hvorfor. Skriv hvert notat ferdig med kilder før du går videre, og hold rollene adskilt: juristen vurderer ikke økonomi, og økonomen vurderer ikke juss. Les til slutt utkastet med blikket til hver av kontrollørene.
+I vanlig chat kan du ikke sette i gang rådgiverne som egne agenter. Da gjør du arbeidet selv, én rolle om gangen, etter instruksene i `references/roller.md`. Si hvilke roller du bruker, og hvorfor. Skriv hvert notat ferdig med kilder før du går videre, og hold rollene adskilt: juristen vurderer ikke økonomi, og økonomen vurderer ikke juss. Les til slutt utkastet med blikket til hver av kontrollørene, og slå opp kildene etter instruksen til `kontroll-kilder`. Har du ikke tilgang til nettet, kan du bare kontrollere mot dokumentene du har fått. Si det til brukeren.
 
 ## Krav til dokumentet
 
