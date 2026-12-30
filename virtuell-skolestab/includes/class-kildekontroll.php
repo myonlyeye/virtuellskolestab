@@ -148,6 +148,22 @@ class SKS_Kildekontroll {
 	}
 
 	/**
+	 * Fjerner merket etter opplysninger kildekontrolløren har bekreftet. Rådgiverne kan ha satt det
+	 * før kontrollen. Kan ikke stedet finnes sikkert, blir merket stående.
+	 */
+	public static function fjern_merke( $dokument, array $utdrag ) {
+		foreach ( $utdrag as $u ) {
+			$u = preg_replace( '/^[ \t]*(?:[-*]|\d+[.)])[ \t]+/u', '', (string) $u );
+			$u = rtrim( trim( str_replace( self::MERKE, '', $u ), " \t«»\"" ), '.,;: ' );
+			$med = $u . ' ' . self::MERKE;
+			if ( mb_strlen( $u ) >= 4 && 1 === substr_count( $dokument, $med ) ) {
+				$dokument = str_replace( $med, $u, $dokument );
+			}
+		}
+		return $dokument;
+	}
+
+	/**
 	 * Det saksbehandleren får vite om kontrollen i meldingen fra skolesjefen.
 	 *
 	 * @param array  $k    Resultatet fra tolk(), med «merket» (antall steder merket i dokumentet).

@@ -67,7 +67,8 @@ Når filen er lagret, svarer du skolesjefen med filnavnet, konklusjonen og de to
 ## Felles regler for alle i staben
 
 - Skriv i saklig og lettlest forvaltningsspråk, på den målformen bestillingen oppgir, og bokmål når den ikke sier noe.
-- Alle faktaopplysninger skal ha kilde: dokumentene i saken, Lovdata, Udir, SSB, KOSTRA, GSI eller Skoleporten.
+- Alle faktaopplysninger skal ha kilde: dokumentene i saken, kommunens egne planer og vedtak, lover og forskrifter på Lovdata, statistikk fra SSB, KOSTRA, GSI og Utdanningsdirektoratet, veiledning fra offentlige myndigheter som Utdanningsdirektoratet, Datatilsynet, statsforvalteren og Statped, veiledning fra KS, eller publisert forskning.
+- Bruk den opprinnelige kilden når den finnes, ikke omtale av den. Medier, leverandører og interesseorganisasjoner kan vise hva noen mener, men er ikke alene nok til å slå fast fakta.
 - Hold fakta, vurdering og anbefaling tydelig fra hverandre.
 - Ikke finn opp tall, lovhenvisninger eller sitater. Hvis et tall mangler, skriv det, og si hvor det kan hentes.
 - Ta ikke med personopplysninger om enkeltelever eller enkeltansatte.

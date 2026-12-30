@@ -19,6 +19,8 @@ tests/kilder-stans-alltid
 tests/kilder-forbehold
 tests/kilder-ugyldig
 tests/avvis-apning
+tests/merker-kilde
+tests/endrer-vedtak
 tests/prikker
 tests/sporsmal-feil
 tests/samtale-feil-juss

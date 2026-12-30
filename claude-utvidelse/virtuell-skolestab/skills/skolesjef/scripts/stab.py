@@ -109,6 +109,18 @@ def kildestans(notat):
     return None
 
 
+VEDTAK = re.compile(
+    r"^(#{1,6})[ \t]+(?:Forslag|Framlegg)[ \t]+til[ \t]+(?:vedtak|innstilling|tilråding)[^\n]*\n(.*?)(?=^#{1,6}[ \t]|\Z)",
+    re.M | re.S | re.I,
+)
+
+
+def vedtak_endret(dokument, klarsprak):
+    """Sant når forslaget til vedtak ikke står ordrett i den språkvaskede teksten."""
+    a, b = VEDTAK.search(dokument), VEDTAK.search(klarsprak)
+    return bool(a) and (not b or a[2].split() != b[2].split())
+
+
 def filnavn(tekst):
     tekst = tekst.lower().replace("æ", "ae").replace("ø", "o").replace("å", "a")
     tekst = unicodedata.normalize("NFKD", tekst).encode("ascii", "ignore").decode()
@@ -158,6 +170,10 @@ def kommando_ferdig(a):
             print("Merk: dokumentet er endret etter kildekontrollen. Nye tall, sitater, lovhenvisninger og kilder må kontrolleres.")
     else:
         print("Merk: kildene i dokumentet er ikke kontrollert av kontroll-kilder.")
+
+    if klar.exists() and vedtak_endret(dokument, les(klar)):
+        print("FEIL i dokument-klarsprak.md: forslaget til vedtak er endret i språkvasken. Sett tilbake ordlyden fra dokument.md.")
+        return 1
 
     # Alle versjonene beholdes, og ingenting overskrives.
     gjeldende = les(klar) if klar.exists() else dokument

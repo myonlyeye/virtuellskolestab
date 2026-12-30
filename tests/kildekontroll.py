@@ -35,7 +35,7 @@ try:
     flagg(); print('2 uten avkryssing og uten feil')
     st=driv(ny(kildekontroll='0')['id']); sjekk('ingen kildekontroll når det ikke er krysset av', steg(st)==[] and st['kilder'] is None)
     st=driv(ny()['id']); sid=st['id']; sjekk('én runde når alt er bekreftet', steg(st)==['kildekontroll:1=ferdig'] and st['kilder']['konklusjon']=='klar')
-    sjekk('modellen kunne åpne sider', [l for l in logg() if l.get('steg')=='kildekontroll'][-1]['apner'] and not [l for l in logg() if l.get('steg')=='radgiver'][-1]['apner'])
+    sjekk('modellen kunne åpne sider', [l for l in logg() if l.get('steg')=='kildekontroll'][-1]['apner'])
     n=tekst(sid,'notater/kontroll-kilder.md'); sjekk('notatet lister bare sider som ble åpnet', n.startswith('Konklusjon: Klar\n') and '](https://lovdata.no/lov/2003-07-04-84)' in n and 'stengt' not in n)
     sjekk('meldingen sier hva kontrollen er', st['melding'].count('**Kildekontrollen:**')==1 and 'kan overse feil' in st['melding'])
     sjekk('kildekontrolløren kan spørres', 'kontroll-kilder' in [r['rolle'] for r in st['samtale_roller']])

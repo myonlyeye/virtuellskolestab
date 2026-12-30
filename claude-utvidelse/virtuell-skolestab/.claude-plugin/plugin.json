@@ -1,6 +1,6 @@
 {
   "name": "virtuell-skolestab",
   "displayName": "Virtuell skolestab",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "En skolesjef med en stab av rådgivere og kontrollører som utreder saker fra oppvekstsektoren og skriver saksframlegg, uttalelser, høringssvar og notater. Staben kan også drøfte et spørsmål uten å skrive noe dokument, kontrollere kildene i en tekst og ta imot oppdrag på e-post."
 }

@@ -11,7 +11,7 @@ $sjekk = function ( $navn, $ok ) use ( &$feil ) {
 if ( 'claude' === ( $argv[1] ?? '' ) ) {
 	$m    = SKS_AI_Engine::loes( 'ant1::claude-opus-5-5' );
 	$kall = function () use ( $m ) {
-		return SKS_AI_Engine::generer( $m, array( 'system' => 'x', 'tekst' => "## Oppgaven din nå: kontroller kildene\n", 'nettsok' => true, 'apne_sider' => true, 'tenkning' => 'medium' ) );
+		return SKS_AI_Engine::generer( $m, array( 'system' => 'x', 'tekst' => "## Oppgaven din nå: kontroller kildene\n", 'nettsok' => true, 'apne_sider' => 12, 'tenkning' => 'medium' ) );
 	};
 	$svar = $kall();
 	$sjekk( 'Claude: siden som ble åpnet, er notert, og feilen er ikke med', array( 'https://lovdata.no/lov/2003-07-04-84' ) === $svar['apnet'] );
@@ -43,4 +43,7 @@ $sjekk( 'merket settes foran punktum og i tabellcelle', 2 === $n && false !== st
 $sjekk( 'overskrifter og flertydige utdrag røres ikke', 2 === substr_count( $ny, 'ikke kontrollert' ) );
 list( , $n ) = SKS_Kildekontroll::merk( $ny, array( 'Skolen har 112 elever', '168 000 kr' ) );
 $sjekk( 'merket settes ikke to ganger', 0 === $n );
+$borte = SKS_Kildekontroll::fjern_merke( $ny, array( '- Skolen har 112 elever.' ) );
+$sjekk( 'merket fjernes når opplysningen er bekreftet', false !== strpos( $borte, 'Skolen har 112 elever. Loven' ) && 1 === substr_count( $borte, 'ikke kontrollert' ) );
+$sjekk( '… men ikke når stedet ikke finnes', $ny === SKS_Kildekontroll::fjern_merke( $ny, array( 'Loven sier noe annet', '' ) ) );
 exit( $feil ? 1 : 0 );

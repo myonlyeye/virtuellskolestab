@@ -54,7 +54,8 @@ $saksmappe_kilder = bytt( $saksmappe_kilder, 'med filnavnet og de to', 'med filn
 
 $samlet = "# Rolleinstrukser\n\n"
 	. "Dette er de samme instruksene som agentene i utvidelsen arbeider etter. Bruk dem når du må gjøre arbeidet til rådgiverne og kontrollørene selv, for eksempel i vanlig chat. Har du ikke tilgang til filer, skriver du notatet som et eget avsnitt i svaret i stedet for å lagre det.\n\n"
-	. "Skrivereglene i `skriveregler.md` gjelder for alle rollene.\n";
+	. "Skrivereglene i `skriveregler.md` gjelder for alle rollene.\n\n"
+	. "## Notatene fra rådgiverne\n\nDette gjelder alle rollene som begynner med `radgiver-`, bortsett fra `radgiver-klarsprak`.\n\n" . SKS_Roller::notatform() . "\n";
 
 $navn = array();
 array_map( 'unlink', glob( $ut . '/agents/*.md' ) );
@@ -74,7 +75,8 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 	} else {
 		$t = bytt( $t, 'Svar bare med selve notatet i Markdown.', "Skriv notatet i {$notat}.", $id );
 	}
-	$samlet .= "\n## {$id}\n\n*{$r['beskrivelse']}*\n\n{$t}\n";
+	// Oppbygningen av notatene er lik for alle rådgiverne og står bare én gang i den samlede filen.
+	$samlet .= "\n## {$id}\n\n*{$r['beskrivelse']}*\n\n" . str_replace( "\n\n" . SKS_Roller::notatform(), '', $t ) . "\n";
 	skriv(
 		"{$ut}/agents/{$id}.md",
 		"---\nname: {$id}\ndescription: " . json_encode( $r['beskrivelse'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
@@ -83,6 +85,8 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 }
 skriv( "{$ut}/skills/skolesjef/references/roller.md", $samlet );
 skriv( "{$ut}/skills/skolesjef/references/skriveregler.md", "# Skriveregler\n\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' ) );
-skriv( "{$ut}/skills/skolesjef/assets/saksframlegg-mal.md", SKS_Roller::saksframlegg_mal() );
+foreach ( SKS_Roller::maler() as $leveranse => $mal ) {
+	skriv( "{$ut}/skills/skolesjef/assets/" . strtr( mb_strtolower( $leveranse ), array( 'ø' => 'o' ) ) . '-mal.md', $mal );
+}
 skriv( "{$ut}/skills/skolesjef/scripts/rollenavn.json", json_encode( $navn, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
 echo count( $navn ) . " roller, malene og skrivereglene er skrevet til {$ut}\n";

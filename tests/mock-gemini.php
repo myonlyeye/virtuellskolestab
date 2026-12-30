@@ -58,6 +58,7 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		$rad   = "| Elevtallet er 118 | GSI 2025/26 | " . ( $forb ? 'Ikke tilgjengelig' : 'Bekreftet' ) . " | Tabellen for Fjellbygda skule |\n";
 		$rad  .= $stans ? "| Oppdiktet rapport om fådelt skole | Hansen 2021 | Ikke funnet | Lette hos utgiveren og i Oria |\n" : '';
 		$svar  = "Jeg har nå slått opp kildene.\n\n===KONTROLL===\nKonklusjon: " . ( $stans ? 'Stanset' : ( $forb ? 'Klar med forbehold' : 'Klar' ) ) . "\n\n**Må rettes:**\n\n" . ( $stans ? "- Rapporten til Hansen (2021) finnes ikke. Stryk henvisningen." : 'Ingen.' ) . "\n\n**Må kontrolleres av saksbehandleren:**\n\n" . ( $forb ? '- Elevtallet i GSI. Siden krever innlogging.' : 'Ingen.' ) . "\n\n**Alle opplysningene:**\n\n| Opplysning | Oppgitt kilde | Vurdering | Hva jeg fant, og hvor |\n|---|---|---|---|\n" . $rad;
+		$svar .= false !== strpos( $tekst, '===BEKREFTET===' ) ? "===BEKREFTET===\n- 1.–7. trinn med inntil 60 elever\n" : '';
 		$svar .= false !== strpos( $tekst, '===MERK===' ) ? "===MERK===\n" . ( $forb ? '- Fjellbygda skule har 118 elever (GSI 2025/26)' : '' ) . "\n" : '';
 		return array( 'kildekontroll', $svar, array( array( 'web' => array( 'uri' => 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/ghi', 'title' => 'gsi.udir.no' ) ) ) );
 	}
@@ -149,6 +150,7 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		), JSON_UNESCAPED_UNICODE );
 	} elseif ( false !== strpos( $tekst, 'Oppgaven din nå: skriv utkastet' ) ) {
 		$steg = 'utkast';
+		file_put_contents( __DIR__ . '/siste-utkast.txt', $system );
 		usleep( 2000000 );
 		$svar = "```markdown\n# Uttalelse til søknad om godkjenning av Fjellbygda montessoriskole\n\nSaksbehandler: [navn]\nArkivsak: [nummer]\nUtvalg: Hovedutvalg for oppvekst – møtedato 14.01.2027\n\n## Forslag til vedtak\n\n1. Kommunestyret mener at etableringen vil få vesentlige negative konsekvenser for Fjellbygda skule.\n2. Kommunedirektøren får fullmakt til å sende uttalelsen.\n\n## Sammendrag\n\nUtkast.\n```";
 		if ( file_exists( __DIR__ . '/nevner-radgivere' ) ) {
@@ -162,6 +164,9 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		$steg = 'revisjon';
 		usleep( 2000000 );
 		$dok = "# Uttalelse til søknad om godkjenning av Fjellbygda montessoriskole\n\nSaksbehandler: [navn]\nArkivsak: [nummer]\nUtvalg: Hovedutvalg for oppvekst – møtedato 14.01.2027\nKommunestyret – møtedato 28.01.2027\n\n## Forslag til vedtak\n\n1. Kommunestyret mener at en etablering av Fjellbygda montessoriskole vil få **vesentlige negative konsekvenser** for Fjellbygda skule, jf. privatskolelova § 2-1 andre ledd.\n2. Kommunedirektøren får fullmakt til å sende uttalelsen til Utdanningsdirektoratet.\n\n## Sammendrag\n\nSøkeren vil starte en montessoriskole for 1.–7. trinn med inntil 60 elever. Fjellbygda skule har 118 elever (GSI 2025/26). Hvis 40 elever flytter, går kostnaden per elev opp fra 168 000 kr til 205 000 kr.\n\n## Saksopplysninger\n\n### Økonomi\n\n| Alternativ | Elever | Kostnad per elev |\n|---|---:|---:|\n| I dag | 118 | 168 000 kr |\n| Med privatskole | 78 | 205 000 kr |\n\nKilde: notat fra kommunedirektøren, 12.11.2026.\n\n### Regelverk\n\nEtter privatskolelova § 2-1 andre ledd kan departementet avslå søknaden hvis etableringen vil medføre vesentlige negative konsekvenser for vertskommunen. Se [Lovdata](https://lovdata.no/lov/2003-07-04-84/§2-1).\n\n## Vurdering\n\nArgumentene for etableringen er at foreldrene får et pedagogisk alternativ. Argumentene mot veier tyngre fordi …\n\n### Barns beste\n\n- Elevene som blir igjen, får færre medelever på trinnet.\n  - Fådelt undervisning kan bli nødvendig.\n- Elevene som velger privatskolen, får et tilbud foreldrene ønsker.\n\n### Alternativer\n\nKommunen kunne gitt en nøytral uttalelse.\n\n## Konklusjon\n\nAdministrasjonen anbefaler at kommunen uttaler seg negativt.\n\n## Vedlegg\n\n1. Søknad fra Fjellbygda montessoriskole SA\n2. Notat fra kommunedirektøren";
+		if ( file_exists( __DIR__ . '/merker-kilde' ) ) {
+			$dok = str_replace( 'inntil 60 elever.', 'inntil 60 elever (ikke kontrollert mot kilde).', $dok );
+		}
 		// Skolesjefen som ikke følger regelen, og som nevner staben også i det ferdige dokumentet.
 		if ( file_exists( __DIR__ . '/nevner-radgivere' ) ) {
 			$dok = str_replace( "Argumentene for etableringen", "Rådgiver for barnets rettigheter og skolemiljø har påpekt at elevene må høres. Argumentene for etableringen", $dok );
@@ -185,19 +190,25 @@ function lag_svar( $tekst, $system, $er_klarsprak ) {
 		file_put_contents( __DIR__ . '/siste-klarsprak.txt', $system );
 		usleep( 1500000 );
 		preg_match( '/## Teksten du skal gå gjennom\n\n(.*?)\n\n(?:# Din rolle|Svar med JSON)/s', $tekst, $mm );
-		$svar = json_encode( array( 'tekst' => str_replace( 'medføre', 'føre til', $mm[1] ?? 'mangler' ), 'endringer' => "- «medføre» er byttet med «føre til»." ), JSON_UNESCAPED_UNICODE );
+		$inn  = $mm[1] ?? 'mangler';
+		if ( file_exists( __DIR__ . '/endrer-vedtak' ) ) {
+			$inn = str_replace( 'Kommunestyret mener at en etablering', 'Vi mener at å starte', $inn );
+		}
+		$svar = json_encode( array( 'tekst' => str_replace( 'medføre', 'føre til', $inn ), 'endringer' => "- «medføre» er byttet med «føre til»." ), JSON_UNESCAPED_UNICODE );
 	} elseif ( false !== strpos( $tekst, 'Oppfølgingsspørsmål fra skolesjefen' ) ) {
 		$steg = 'oppfolging';
 		usleep( 1500000 );
 		$svar = "Udir legger vekt på økonomiske og skolefaglige konsekvenser for kommunen (Udir-rundskriv, ikke kontrollert).";
 	} elseif ( false !== strpos( $tekst, 'Utkastet du skal lese' ) ) {
 		$steg = false !== strpos( $system, '# Din rolle: Pragmatikeren' ) ? 'kontroll-pragmatiker' : ( false !== strpos( $system, '# Din rolle: Motpartsleser' ) ? 'kontroll-motpart' : 'kontroll-folkevalgt' );
+		file_put_contents( __DIR__ . '/siste-' . $steg . '.txt', $system );
 		usleep( 2500000 );
 		$svar = 'kontroll-pragmatiker' === $steg ? "- **Kan strykes:** Avsnittet om ISO-sertifisering er god praksis, ikke et krav.\n- **Kan forenkles:** Tiltaket om logging kan slås sammen med tilgangsstyringen.\n- **Godt nok:** Beskrivelsen av behandlingen.\n\nDet viktigste er å korte ned risikoregisteret." : "## Må rettes\n\n1. Tallene i sammendraget stemmer ikke med tabellen.\n\n## Bør rettes\n\n- Forkortelsen GSI er ikke forklart.";
 	} else {
 		$steg = 'radgiver';
 		usleep( file_exists( __DIR__ . '/treg' ) ? ( false !== strpos( $system, '# Din rolle: Juss' ) ? 2000000 : 25000000 ) : 3000000 );
 		$navn = preg_match( '/# Din rolle: ([^\n]+)/u', $system, $mm ) ? $mm[1] : 'ukjent';
+		file_put_contents( __DIR__ . '/siste-radgiver-' . strtolower( preg_replace( '/[^A-Za-z]+/', '', $navn ) ) . '.txt', $system );
 		$svar = "# Notat\n\n**Sammendrag:** Dette er notatet fra {$navn}.\n\nKostnaden per elev øker fra 168 000 kr til 205 000 kr (notat fra kommunedirektøren).";
 		if ( file_exists( __DIR__ . '/langt-notat' ) ) {
 			for ( $n = 1; $n <= 40; $n++ ) {
@@ -307,6 +318,7 @@ if ( 'POST' === $m && preg_match( '#^/v1beta/models/([^:]+):generateContent$#', 
 		'json'       => isset( $req['generationConfig']['responseJsonSchema'] ),
 		'sok'        => isset( $req['tools'] ),
 		'apner'      => $apner,
+		'rolle'      => preg_match( '/# Din rolle: ([^\n]+)/u', $tekst, $mm ) ? $mm[1] : '',
 		'filer'      => $filer,
 		'tegn'       => strlen( $tekst ),
 		'system_start' => mb_substr( $system, 0, 60 ),

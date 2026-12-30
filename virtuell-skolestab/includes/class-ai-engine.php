@@ -395,18 +395,18 @@ class SKS_AI_Engine {
 		if ( $apne ) {
 			$apnet = array();
 			$egne  = array(
-				'mwai_anthropic_body' => function ( $kropp ) {
+				'mwai_anthropic_body' => function ( $kropp ) use ( $a ) {
 					if ( is_array( $kropp ) ) {
 						$kropp['tools'][] = array(
 							'type'               => 'web_fetch_20250910',
 							'name'               => 'web_fetch',
-							'max_uses'           => 40,
+							'max_uses'           => (int) $a['apne_sider'],
 							'max_content_tokens' => 40000,
 						);
 					}
 					return $kropp;
 				},
-				// Kontrollen slår opp mange sider i én forespørsel og trenger mer enn de fem minuttene AI Engine gir.
+				// Rollene slår opp mange sider i én forespørsel og trenger mer enn de fem minuttene AI Engine gir.
 				'http_request_args'   => function ( $args ) {
 					$args['timeout'] = max( 900, (int) ( $args['timeout'] ?? 0 ) );
 					return $args;
@@ -433,7 +433,7 @@ class SKS_AI_Engine {
 					break;
 				} catch ( Throwable $e ) {
 					if ( $apne && preg_match( '/web_fetch/i', $e->getMessage() ) ) {
-						// Modellen eller kontoen kan ikke åpne sider. Da får kontrollen klare seg med søket.
+						// Modellen eller kontoen kan ikke åpne sider. Da får rollen klare seg med søket.
 						remove_filter( 'mwai_anthropic_body', $egne['mwai_anthropic_body'], 21 );
 						$apne = false;
 						continue;

@@ -363,6 +363,26 @@ Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i 
 
 **Ikke prøvd.** Kontrollen er bare testet mot attrappen. Hvor godt en ekte modell avslører feil, og om Lovdata og Udir slipper verktøyene inn, må prøves med et dokument der det er lagt inn feil med vilje.
 
+## B28. Rolleinstruksene er gått gjennom
+
+**Beslutning.** Brukeren ba i desember 2026 om en gjennomgang av alle rollene og godkjente 19 forslag, som kom i 1.12.0. Instruksene redigeres i `roller-data.php` og `roller-tillegg.php`, og Claude-agentene lages fra dem.
+
+**Hvorfor.** Svakhetene lå mest i det som var felles. Kildelisten var så snever at den utelukket forskning og Datatilsynet, som flere roller skulle bruke. Sju av elleve rådgivere hadde ingen oppbygning av notatet. Skolesjefen skulle forklare hvorfor motargumentene veide mindre, og da var utfallet gitt på forhånd.
+
+**Detaljer som må bestå:**
+
+- Instruksene har ikke paragrafnumre, lærertettall eller sluttdatoer på avtaler. Slikt blir utdatert, og en feil i en instruks gjentar seg i hver sak. Rollen skal slå det opp.
+- `APNER_SIDER` gjelder roller som bygger på ordlyden i kildene. De får åpne tolv sider, mens kildekontrolløren får førti. Flere roller gir lengre ventetid.
+- Rollene sier hva de overlater til andre. Derfor får hver rådgiver vite hvem som er med. Ellers kan noe bli borte mellom to roller.
+- Går utredningen imot administrasjonens foreløpige standpunkt, følger anbefalingen utredningen, og meldingen sier det. Saksbehandleren kan be om en endring.
+- `bevar_vedtak()` setter forslaget til vedtak tilbake når språkvasken endrer det. I Claude-utvidelsen stopper `stab.py` i stedet, slik at skolesjefen retter det.
+- `fjern_merke()` tar bare bort merket «(ikke kontrollert mot kilde)» når stedet kan finnes sikkert.
+- Malene for høringssvar, uttalelse og notat er generelle. Kommunen har ikke gitt oss sine egne.
+
+**Vurdert.** Egne rådgivere for barnehage, kunstig intelligens og samiske elever ble foreslått, men brukeren har ikke bedt om dem. Endringer i kildekontrolløren venter til den er prøvd med en ekte modell.
+
+**Ikke prøvd.** Instruksene er bare testet mot attrappen, som ikke sier noe om kvaliteten på svarene.
+
 ## Åpne spørsmål
 
 - Arbeidsplanen bruker fortsatt JSON for hele svaret, og en ulesbar plan sender staben videre med reserverådgivere (B9). Det er foreslått å endre begge deler, men brukeren har ikke tatt stilling til det.

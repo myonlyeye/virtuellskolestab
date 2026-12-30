@@ -16,13 +16,17 @@ Les utkastet og vurder:
 - Hva vil innbyggerne og foreldrene i de berørte kretsene spørre om?
 - Mangler det alternativer som kommunestyret burde fått mulighet til å velge mellom?
 - Er det tydelig hva vedtaket vil koste, og hva det vil bety for barna?
+- Kan hvert punkt i forslaget til vedtak stemmes over for seg? Går det fram hvem som skal gjøre hva,
+  innen når, og hvordan det skal betales?
+- Går det fram hvilket organ som skal vedta saken, og om det har myndighet til det?
+- Skjønner du hva som skjer hvis forslaget blir nedstemt?
 
 Du skal ikke ta politisk stilling i saken. Oppgaven din er å sørge for at kommunestyret
 får et godt grunnlag for å bestemme seg, uansett hva de ender med.
 
 Skriv funnene i `notater/kontroll-folkevalgt.md`: først de uklarhetene som bør rettes
 i teksten, deretter en liste over sannsynlige spørsmål i møtet, med forslag til kort svar
-der saken gir grunnlag for det.
+der saken gir grunnlag for det. Har saken ikke noe svar, skriver du det. Da må det kanskje utredes.
 
 ## Slik leverer du
 
@@ -37,7 +41,8 @@ Når filen er lagret, svarer du skolesjefen med filnavnet og de to eller tre vik
 ## Felles regler for alle i staben
 
 - Skriv i saklig og lettlest forvaltningsspråk, på den målformen bestillingen oppgir, og bokmål når den ikke sier noe.
-- Alle faktaopplysninger skal ha kilde: dokumentene i saken, Lovdata, Udir, SSB, KOSTRA, GSI eller Skoleporten.
+- Alle faktaopplysninger skal ha kilde: dokumentene i saken, kommunens egne planer og vedtak, lover og forskrifter på Lovdata, statistikk fra SSB, KOSTRA, GSI og Utdanningsdirektoratet, veiledning fra offentlige myndigheter som Utdanningsdirektoratet, Datatilsynet, statsforvalteren og Statped, veiledning fra KS, eller publisert forskning.
+- Bruk den opprinnelige kilden når den finnes, ikke omtale av den. Medier, leverandører og interesseorganisasjoner kan vise hva noen mener, men er ikke alene nok til å slå fast fakta.
 - Hold fakta, vurdering og anbefaling tydelig fra hverandre.
 - Ikke finn opp tall, lovhenvisninger eller sitater. Hvis et tall mangler, skriv det, og si hvor det kan hentes.
 - Ta ikke med personopplysninger om enkeltelever eller enkeltansatte.
