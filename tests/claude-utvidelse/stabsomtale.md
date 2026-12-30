@@ -11,7 +11,7 @@ Personvernrådgiveren er uenig. Rådgiverne er delt i synet på saken! Kilde: no
 | Skyss | 400 000 kr | Rådgivernotat |
 **Motpartsleseren** har innvendt at tallene er gamle.
 Skulefagleg rådgjevar har peikt på dette. Staben har vurdert tre alternativer.
-Pragmatikeren vil korte ned teksten. Kontrollørene har lest utkastet, og de har skrevet at vurderingen av skyssen, elevtallet, kostnadene, bemanningen, byggene, skoleveiene, læringsmiljøet, nærskoleprinsippet, fagtilbudet, samarbeidet med hjemmene og de øvrige hensynene i saken burde ha vært mye kortere og klarere enn den er i dag.
+Pragmatikeren vil korte ned teksten. Kildekontrolløren fant ikke rapporten. Kontrollørene har lest utkastet, og de har skrevet at vurderingen av skyssen, elevtallet, kostnadene, bemanningen, byggene, skoleveiene, læringsmiljøet, nærskoleprinsippet, fagtilbudet, samarbeidet med hjemmene og de øvrige hensynene i saken burde ha vært mye kortere og klarere enn den er i dag.
 
 ## Skal være i fred
 

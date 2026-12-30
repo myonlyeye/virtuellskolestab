@@ -122,6 +122,7 @@ class SKS_Roller {
 			'\bnotat(?:et|ene|a)?\s+(?:fra|frå)\s+(?:staben|' . $radgiver . '|' . $fagfelt . ')',
 			'\bmotpartsleser',
 			'\bpragmatikeren\b',
+			'\bkildekontrollør',
 			'\bfolkevalgt\s+leser',
 			'\bkontrollør(?:ene|ane)\b',
 			'\b(?:skole|skule)stab(?:en)?\b',

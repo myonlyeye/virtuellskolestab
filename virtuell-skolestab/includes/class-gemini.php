@@ -24,7 +24,7 @@ class SKS_Gemini {
 	 *
 	 * @param array $a {
 	 *   modell, system, deler (liste med Gemini-parts), json_skjema (array|null),
-	 *   nettsok (bool), tenkning ('', low, medium, high), maks_tokens (int|null)
+	 *   nettsok (bool), apne_sider (bool), tenkning ('', low, medium, high), maks_tokens (int|null)
 	 * }
 	 * @return array{tekst:string,kilder:array,bruk:array,avkortet:bool,modell:string}
 	 * @throws Exception Ved feil fra API-et.
@@ -59,6 +59,10 @@ class SKS_Gemini {
 		}
 		if ( ! empty( $a['nettsok'] ) ) {
 			$kropp['tools'] = array( array( 'googleSearch' => new stdClass() ) );
+			// Søket gir bare utdrag. Kildekontrolløren må kunne åpne sidene og lese dem.
+			if ( ! empty( $a['apne_sider'] ) ) {
+				$kropp['tools'][] = array( 'urlContext' => new stdClass() );
+			}
 		}
 		// Be Google om ikke å lagre forespørslene.
 		$kropp['store'] = false;
@@ -78,7 +82,12 @@ class SKS_Gemini {
 	 * store, tenkenivå eller JSON-skjema på en eldre modell), prøver vi igjen uten feltet.
 	 */
 	private function post_json_med_reserver( $url, array $kropp ) {
+		$uten_apning = function ( &$k ) {
+			$k['tools'] = array_slice( (array) ( $k['tools'] ?? array() ), 0, 1 );
+		};
 		$reserver = array(
+			'url_context'        => $uten_apning,
+			'urlContext'         => $uten_apning,
 			'store'              => function ( &$k ) {
 				unset( $k['store'] );
 			},
@@ -92,7 +101,7 @@ class SKS_Gemini {
 				unset( $k['generationConfig']['responseJsonSchema'] );
 			},
 		);
-		for ( $forsok = 0; $forsok < 4; $forsok++ ) {
+		for ( $forsok = 0; $forsok < 5; $forsok++ ) {
 			try {
 				return $this->post_json( $url, $kropp );
 			} catch ( SKS_Gemini_Feil $e ) {
@@ -207,10 +216,18 @@ class SKS_Gemini {
 				}
 			}
 		}
+		// Sidene modellen faktisk fikk åpnet, slik Google oppgir dem.
+		$apnet = array();
+		foreach ( (array) ( $kandidat['urlContextMetadata']['urlMetadata'] ?? array() ) as $side ) {
+			if ( ! empty( $side['retrievedUrl'] ) && 'URL_RETRIEVAL_STATUS_SUCCESS' === ( $side['urlRetrievalStatus'] ?? '' ) ) {
+				$apnet[] = $side['retrievedUrl'];
+			}
+		}
 		$bruk = isset( $data['usageMetadata'] ) ? $data['usageMetadata'] : array();
 		return array(
 			'tekst'    => $tekst,
 			'kilder'   => array_values( $kilder ),
+			'apnet'    => array_values( array_unique( $apnet ) ),
 			'avkortet' => 'MAX_TOKENS' === $slutt,
 			'modell'   => isset( $data['modelVersion'] ) ? $data['modelVersion'] : $modell,
 			'bruk'     => array(

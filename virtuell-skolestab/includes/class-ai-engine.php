@@ -323,7 +323,7 @@ class SKS_AI_Engine {
 	 * Kjører en tekstforespørsel gjennom AI Engine.
 	 *
 	 * @param array $motor Fra loes().
-	 * @param array $a     system, tekst, filer (liste med array( sti, mime )), json, nettsok, tenkning.
+	 * @param array $a     system, tekst, filer (liste med array( sti, mime )), json, nettsok, tenkning, apne_sider.
 	 * @return array Samme form som SKS_Gemini::generer().
 	 */
 	public static function generer( array $motor, array $a ) {
@@ -388,23 +388,73 @@ class SKS_AI_Engine {
 			};
 			add_filter( 'mwai_anthropic_body', $filter, 20 );
 		}
+		// AI Engine gir Claude nettsøk, men ikke verktøyet som åpner sidene. Det legges til her.
+		$apne  = 'anthropic' === $motor['type'] && ! empty( $a['nettsok'] ) && ! empty( $a['apne_sider'] );
+		$apnet = null;
+		$egne  = array();
+		if ( $apne ) {
+			$apnet = array();
+			$egne  = array(
+				'mwai_anthropic_body' => function ( $kropp ) {
+					if ( is_array( $kropp ) ) {
+						$kropp['tools'][] = array(
+							'type'               => 'web_fetch_20250910',
+							'name'               => 'web_fetch',
+							'max_uses'           => 40,
+							'max_content_tokens' => 40000,
+						);
+					}
+					return $kropp;
+				},
+				// Kontrollen slår opp mange sider i én forespørsel og trenger mer enn de fem minuttene AI Engine gir.
+				'http_request_args'   => function ( $args ) {
+					$args['timeout'] = max( 900, (int) ( $args['timeout'] ?? 0 ) );
+					return $args;
+				},
+				// AI Engine gir oss bare teksten. Her noterer vi hvilke sider som faktisk ble åpnet.
+				'http_response'       => function ( $respons ) use ( &$apnet ) {
+					$data = is_array( $respons ) ? json_decode( (string) wp_remote_retrieve_body( $respons ), true ) : null;
+					foreach ( (array) ( $data['content'] ?? array() ) as $blokk ) {
+						if ( 'web_fetch_tool_result' === ( $blokk['type'] ?? '' ) && 'web_fetch_result' === ( $blokk['content']['type'] ?? '' ) && ! empty( $blokk['content']['url'] ) ) {
+							$apnet[] = (string) $blokk['content']['url'];
+						}
+					}
+					return $respons;
+				},
+			);
+			foreach ( $egne as $navn => $f ) {
+				add_filter( $navn, $f, 21 );
+			}
+		}
 		try {
-			try {
-				$svar = $kjerne->run_query( $sporring );
-			} catch ( Throwable $e ) {
-				// Eldre Claude-modeller kjenner ikke effort eller adaptiv tenkning. Da prøver vi uten.
-				if ( ! $filter || ! preg_match( '/effort|thinking|output_config|adaptive/i', $e->getMessage() ) ) {
+			while ( true ) {
+				try {
+					$svar = $kjerne->run_query( $sporring );
+					break;
+				} catch ( Throwable $e ) {
+					if ( $apne && preg_match( '/web_fetch/i', $e->getMessage() ) ) {
+						// Modellen eller kontoen kan ikke åpne sider. Da får kontrollen klare seg med søket.
+						remove_filter( 'mwai_anthropic_body', $egne['mwai_anthropic_body'], 21 );
+						$apne = false;
+						continue;
+					}
+					// Eldre Claude-modeller kjenner ikke effort eller adaptiv tenkning. Da prøver vi uten.
+					if ( $filter && preg_match( '/effort|thinking|output_config|adaptive/i', $e->getMessage() ) ) {
+						remove_filter( 'mwai_anthropic_body', $filter, 20 );
+						$filter = null;
+						continue;
+					}
 					throw $e;
 				}
-				remove_filter( 'mwai_anthropic_body', $filter, 20 );
-				$filter = null;
-				$svar   = $kjerne->run_query( $sporring );
 			}
 		} catch ( Throwable $e ) {
 			throw new Exception( sprintf( __( 'AI Engine (%1$s, %2$s): %3$s', 'virtuell-skolestab' ), $motor['miljonavn'], $motor['modell'], wp_strip_all_tags( $e->getMessage() ) ) );
 		} finally {
 			if ( $filter ) {
 				remove_filter( 'mwai_anthropic_body', $filter, 20 );
+			}
+			foreach ( $egne as $navn => $f ) {
+				remove_filter( $navn, $f, 21 );
 			}
 		}
 		$tekst = is_string( $svar->result ?? null ) ? $svar->result : '';
@@ -415,6 +465,7 @@ class SKS_AI_Engine {
 		return array(
 			'tekst'    => $tekst,
 			'kilder'   => array(),
+			'apnet'    => null === $apnet ? null : array_values( array_unique( $apnet ) ),
 			'avkortet' => ! empty( $svar->truncated ),
 			'modell'   => ! empty( $svar->model ) ? (string) $svar->model : $motor['modell'],
 			'bruk'     => array(

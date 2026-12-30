@@ -687,7 +687,7 @@
 			return h( 'option', { value: l }, l );
 		} ) );
 
-		// Sakstype: en vanlig sak eller en samtale med staben.
+		// Sakstype: en vanlig sak, en samtale med staben eller en kontroll av kildene i en tekst.
 		var sakstype = 'sak';
 		function typevalg( verdi, tittel, tekst ) {
 			return h( 'label', { class: 'sks-typevalg' },
@@ -757,24 +757,53 @@
 			felt( 'Bakgrunn', h( 'textarea', { name: 'samtale_bakgrunn', rows: '4', placeholder: 'Valgfritt: det staben bør vite om saken, hva som er bestemt, og hva du lurer på.' } ), 'Bakgrunnen følger med i hele samtalen, slik at du slipper å gjenta den.' ),
 			felt( 'Det første spørsmålet ditt til skolesjefen', h( 'textarea', { name: 'samtale_forste', rows: '3', maxlength: '3000', placeholder: 'For eksempel: Hvilke modeller bør vi vurdere, og hva må vi avklare før vi kan velge?' } ), 'Skolesjefen henter selv inn rådgivere når spørsmålet trenger det. Du kan stille så mange spørsmål du vil etterpå.' )
 		);
+		// Kildekontroll av en tekst staben ikke har skrevet.
+		var kontrollfil = h( 'input', { type: 'file', name: 'kontrollfil_valg', accept: K.filtyper.map( function ( e ) {
+			return '.' + e;
+		} ).join( ',' ) } );
+		var kilderFelt = h( 'div', { class: 'sks-gruppe sks-skjult' },
+			K.nettsok ? null : h( 'div', { class: 'sks-varsel' }, 'Nettsøk er slått av i innstillingene. Kildekontrolløren kan derfor bare kontrollere teksten mot dokumentene du laster opp.' ),
+			felt( 'Teksten som skal kontrolleres', h( 'textarea', { name: 'kontrolltekst', rows: '10', placeholder: 'Lim inn teksten her, med lovhenvisninger, tall, sitater og kildeliste.' } ) ),
+			felt( 'Eller last opp teksten som fil', kontrollfil, 'PDF, Word eller et annet dokument. Filen brukes bare når feltet over er tomt.' ),
+			felt( 'Navn på kontrollen', h( 'input', { type: 'text', name: 'kontroll_tittel', maxlength: '200', placeholder: 'Valgfritt' } ) ),
+			felt( 'Noe kildekontrolløren bør vite', h( 'textarea', { name: 'kontroll_bakgrunn', rows: '2', placeholder: 'Valgfritt, for eksempel: Teksten er fra 2024. Se særlig på tallene i kapittel 3.' } ) )
+		);
 		var fristFelt = felt( 'Frist og møtedato', h( 'input', { type: 'text', name: 'frist' } ) );
 		var godkjennFelt = h( 'label', { class: 'sks-avkryss' }, godkjenn, h( 'span', {}, 'Stopp etter arbeidsplanen, så jeg kan svare på spørsmål fra skolesjefen og se over rådgiverne og oppdragene' ) );
 		var klarFelt = h( 'label', { class: 'sks-avkryss' }, h( 'input', { type: 'checkbox', name: 'klarsprak', value: '1' } ), h( 'span', {}, 'La klarspråkrådgiveren gå gjennom språket til slutt' ) );
+		var kildeFelt = h( 'label', { class: 'sks-avkryss' }, h( 'input', { type: 'checkbox', name: 'kildekontroll', value: '1', checked: true } ),
+			h( 'span', {}, 'La kildekontrolløren slå opp kildene i det ferdige dokumentet', h( 'span', { class: 'sks-hjelp' },
+				'Den kan stanse dokumentet hvis en kilde ikke finnes eller sier noe annet. Saken tar da lengre tid.' + ( K.nettsok ? '' : ' Nettsøk er slått av i innstillingene, så bare det som står i sakens dokumenter, kan kontrolleres.' ) ) ) );
+		var kommuneFelt = felt( 'Kommune', h( 'input', { type: 'text', name: 'kommune' } ) );
+		var dokumentHjelp = h( 'span', { class: 'sks-hjelp' } );
+		var radgiverFelt = h( 'div', { class: 'sks-felt' },
+			h( 'span', { class: 'sks-etikett' }, 'Rådgivere' ),
+			radioer,
+			avkrysning
+		);
 		var fraMerknad = fra ? h( 'div', { class: 'sks-varsel' }, 'Saken lages fra samtalen «' + fra.tittel + '». Samtalen følger med som avklaringer' + ( fra.dokumenter.length ? ', og dokumentene følger med: ' + fra.dokumenter.join( ', ' ) : '' ) + '. Du kan legge til flere dokumenter.' ) : null;
 
 		function settType( t ) {
 			sakstype = t;
 			var samtale = t === 'samtale';
+			var kilder = t === 'kildekontroll';
 			sakFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
 			samtaleFelt.classList.toggle( 'sks-skjult', ! samtale );
+			kilderFelt.classList.toggle( 'sks-skjult', ! kilder );
+			kildeFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
+			kommuneFelt.classList.toggle( 'sks-skjult', kilder );
+			radgiverFelt.classList.toggle( 'sks-skjult', kilder );
+			dokumentHjelp.textContent = kilder ? 'Valgfritt: kilder du har selv, for eksempel rapporter teksten viser til. Da slipper kildekontrolløren å lete etter dem.' : '';
 			pragmatikerFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
-			fristFelt.classList.toggle( 'sks-skjult', samtale );
-			godkjennFelt.classList.toggle( 'sks-skjult', samtale );
-			klarFelt.classList.toggle( 'sks-skjult', samtale );
+			fristFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
+			godkjennFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
+			klarFelt.classList.toggle( 'sks-skjult', t !== 'sak' );
 			autoTekst.textContent = samtale ? 'Hele staben kan delta (skolesjefen henter inn høyst 3 per svar)' : 'La skolesjefen velge (høyst ' + K.maksRadgivere + ')';
 			selvTekst.textContent = samtale ? 'Velg hvem i staben som kan delta' : 'Velg rådgiverne selv';
-			send.textContent = samtale ? 'Start samtalen' : 'Gi skolesjefen oppdraget';
-			ingress.textContent = samtale
+			send.textContent = samtale ? 'Start samtalen' : kilder ? 'Kontroller kildene' : 'Gi skolesjefen oppdraget';
+			ingress.textContent = kilder
+				? 'Kildekontrolløren slår opp lovhenvisninger, tall, sitater og rapporter i en tekst og ser om kildene finnes og sier det teksten bruker dem til. Du får en rapport. Teksten blir ikke endret.'
+				: samtale
 				? 'Drøft et spørsmål med skolesjefen og staben uten at det skrives noe dokument. Skolesjefen henter inn rådgivere når spørsmålet trenger det, og du kan stille så mange oppfølgingsspørsmål du vil. Når du vet nok, kan du gjøre samtalen om til en sak.'
 				: 'Beskriv saken og last opp dokumentene. Skolesjefen lager en arbeidsplan, gir rådgiverne oppdrag og skriver dokumentet. Kontrollørene leser utkastet før det blir ferdig.';
 			var bokser = avkrysning.querySelectorAll( 'input[name=radgivere]' );
@@ -791,25 +820,24 @@
 			// En sak som lages fra en samtale, kan bare være en vanlig sak. Da trengs ikke valget.
 			fra ? '' : h( 'div', { class: 'sks-typer', role: 'radiogroup', 'aria-label': 'Sakstype' },
 				typevalg( 'sak', 'Sak eller dokument', 'Saksframlegg, uttalelse, høringssvar eller notat' ),
-				typevalg( 'samtale', 'Samtal med staben', 'Drøft et spørsmål uten at det skrives noe dokument' )
+				typevalg( 'samtale', 'Samtal med staben', 'Drøft et spørsmål uten at det skrives noe dokument' ),
+				typevalg( 'kildekontroll', 'Kontroller kilder', 'Få slått opp kildene i en tekst du har fra før' )
 			),
 			fraMerknad || '',
 			ingress,
 			sakFelt,
 			samtaleFelt,
+			kilderFelt,
 			h( 'div', { class: 'sks-tre' },
-				felt( 'Kommune', h( 'input', { type: 'text', name: 'kommune' } ) ),
+				kommuneFelt,
 				fristFelt,
 				felt( 'Målform', h( 'select', { name: 'malform' }, h( 'option', { value: 'bokmål' }, 'Bokmål' ), h( 'option', { value: 'nynorsk' }, 'Nynorsk' ) ) )
 			),
-			h( 'div', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Dokumenter' ), slippsone, filvelger, filliste ),
-			h( 'div', { class: 'sks-felt' },
-				h( 'span', { class: 'sks-etikett' }, 'Rådgivere' ),
-				radioer,
-				avkrysning
-			),
+			h( 'div', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Dokumenter' ), dokumentHjelp, slippsone, filvelger, filliste ),
+			radgiverFelt,
 			pragmatikerFelt,
 			godkjennFelt,
+			kildeFelt,
 			klarFelt,
 			h( 'label', { class: 'sks-avkryss sks-personvern' }, h( 'input', { type: 'checkbox', name: 'personvern', value: '1', required: true } ),
 				h( 'span', {}, 'Jeg bekrefter at dokumentene ikke inneholder personopplysninger om enkeltelever eller enkeltansatte, eller at det er avklart at de kan sendes til språkmodellen.' )
@@ -830,6 +858,8 @@
 			e.preventDefault();
 			var inn = new FormData( skjema );
 			var samtale = sakstype === 'samtale';
+			var kilder = sakstype === 'kildekontroll';
+			var kfil = kilder && ! String( inn.get( 'kontrolltekst' ) || '' ).trim() ? kontrollfil.files[ 0 ] || null : null;
 			var verdi = function ( n ) {
 				return String( inn.get( n ) || '' ).trim();
 			};
@@ -840,6 +870,10 @@
 				}
 				if ( ! verdi( 'samtale_forste' ) ) {
 					mangler.push( 'det første spørsmålet' );
+				}
+			} else if ( kilder ) {
+				if ( ! verdi( 'kontrolltekst' ) && ! kfil ) {
+					mangler.push( 'teksten som skal kontrolleres' );
 				}
 			} else {
 				if ( ! verdi( 'tittel' ) ) {
@@ -861,6 +895,17 @@
 				return;
 			}
 			var filer = self.filer.slice();
+			if ( kfil ) {
+				var ext = ( kfil.name.split( '.' ).pop() || '' ).toLowerCase();
+				if ( K.filtyper.indexOf( ext ) === -1 || kfil.size > K.maksByte ) {
+					feilboks.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, kfil.name + ( kfil.size > K.maksByte ? ' er større enn ' + storrelse( K.maksByte ) : ' har en filtype som ikke støttes' ) + '.' ) );
+					return;
+				}
+				// Ligger filen også blant kildene, sendes den bare én gang.
+				filer = [ kfil ].concat( filer.filter( function ( f ) {
+					return f.name !== kfil.name;
+				} ) );
+			}
 			if ( filer.length > K.maksFiler ) {
 				feilboks.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, 'Du kan laste opp høyst ' + K.maksFiler + ' filer.' ) );
 				return;
@@ -875,7 +920,7 @@
 
 			// Bare feltene som hører til sakstypen, sendes.
 			var data = new FormData();
-			[ 'kommune', 'frist', 'malform', 'klarsprak', 'personvern' ].forEach( function ( n ) {
+			[ 'kommune', 'frist', 'malform', 'klarsprak', 'kildekontroll', 'personvern' ].forEach( function ( n ) {
 				if ( inn.get( n ) !== null ) {
 					data.set( n, inn.get( n ) );
 				}
@@ -888,6 +933,15 @@
 				data.set( 'forste', verdi( 'samtale_forste' ) );
 				data.delete( 'klarsprak' );
 				data.set( 'godkjenn_plan', '0' );
+			} else if ( kilder ) {
+				data.set( 'sakstype', 'kildekontroll' );
+				data.set( 'tittel', verdi( 'kontroll_tittel' ) );
+				data.set( 'oppdrag', verdi( 'kontroll_bakgrunn' ) );
+				if ( kfil ) {
+					data.set( 'kontrollfil', kfil.name );
+				} else {
+					data.set( 'tekst', String( inn.get( 'kontrolltekst' ) ) );
+				}
 			} else {
 				[ 'tittel', 'oppdrag', 'leveranse', 'mottaker', 'standpunkt', 'pragmatiker' ].forEach( function ( n ) {
 					data.set( n, verdi( n ) );
@@ -975,6 +1029,7 @@
 			this.provIgjen = new Set();
 			this.endringSamtale = [];
 			this.endringUtkast = '';
+			this.kildeRad = '';
 			this.sporUtkast = '';
 			this.sporRolle = 'skolesjef';
 			this.sporVenter = null;
@@ -1189,7 +1244,8 @@
 		var stab = kort.filter( function ( k ) {
 			return k.rolle !== 'skolesjef';
 		} );
-		var planFerdig = s.faser[ 0 ].oppgaver[ 0 ].status === 'ferdig';
+		var egenKontroll = b.sakstype === 'kildekontroll';
+		var planFerdig = egenKontroll || s.faser[ 0 ].oppgaver[ 0 ].status === 'ferdig';
 
 		// Fasene.
 		var faser = h( 'ol', { class: 'sks-faser' }, s.faser.map( function ( f ) {
@@ -1228,6 +1284,9 @@
 		if ( s.venter_pa === 'plan' && s.plan ) {
 			deler.push( this.tegnGodkjenning() );
 		}
+		if ( s.venter_pa === 'kilder' ) {
+			deler.push( this.tegnKildestans() );
+		}
 		if ( s.ferdig ) {
 			deler.push( this.tegnResultat() );
 		}
@@ -1235,7 +1294,7 @@
 		deler.push(
 			h( 'div', { class: 'sks-kolonner' },
 				h( 'section', { class: 'sks-panel' }, h( 'h4', {}, 'Arbeidsgangen' ), faser ),
-				h( 'section', { class: 'sks-panel sks-panel-bred' }, h( 'h4', {}, 'Staben' ), svermen )
+				h( 'section', { class: 'sks-panel sks-panel-bred' }, h( 'h4', {}, egenKontroll ? 'Kontrollen' : 'Staben' ), svermen )
 			),
 			this.tegnBestilling(),
 			h( 'div', { class: 'sks-bunn' },
@@ -1371,6 +1430,58 @@
 			feilboks,
 			h( 'div', { class: 'sks-handlinger sks-mellomrom' }, nyPlan, godkjenn ),
 			h( 'p', { class: 'sks-hjelp' }, 'Svarene og kommentaren går til rådgiverne når du godkjenner. Ber du om en ny plan, får skolesjefen dem først.' )
+		);
+	};
+
+	/* ------------------------- Når kildekontrollen stanser dokumentet ------------------------- */
+
+	App.prototype.tegnKildestans = function () {
+		var self = this;
+		var s = this.tilstand;
+		var k = s.kilder;
+		var feil = h( 'div', { 'aria-live': 'polite' } );
+		var felt = h( 'textarea', { rows: '3', name: 'kilderad', 'data-rulle': 'kilderad', placeholder: 'For eksempel: Stryk henvisningen til rapporten. Det riktige elevtallet er 112, se vedlegg 2.' } );
+		felt.value = this.kildeRad || '';
+		felt.addEventListener( 'input', function () {
+			self.kildeRad = felt.value;
+		} );
+		function send( handling, knapp ) {
+			knapp.disabled = true;
+			api( 'saker/' + s.id + '/kilder', { metode: 'POST', json: { handling: handling, rad: felt.value } } ).then( function ( ny ) {
+				self.kildeRad = '';
+				self.tilstand = ny;
+				self.driv();
+			} ).catch( function ( e ) {
+				knapp.disabled = false;
+				feil.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, e.message ) );
+			} );
+		}
+		var runde = h( 'button', { type: 'button', class: 'sks-knapp sks-hoved', onclick: function () {
+			if ( ! felt.value.trim() ) {
+				feil.replaceChildren( h( 'div', { class: 'sks-varsel sks-varsel-feil' }, 'Skriv hva skolesjefen skal gjøre med opplysningene.' ) );
+				return;
+			}
+			send( 'ny-runde', runde );
+		} }, 'Rett og kontroller på nytt' );
+		var slipp = h( 'button', { type: 'button', class: 'sks-knapp', onclick: function () {
+			if ( window.confirm( 'Feilene kildekontrolløren fant, blir stående i dokumentet. Vil du lage det likevel?' ) ) {
+				send( 'slipp', slipp );
+			}
+		} }, 'Lag dokumentet likevel' );
+		return h( 'section', { class: 'sks-godkjenning sks-kildestans' },
+			h( 'h4', {}, 'Kildekontrollen har stanset dokumentet' ),
+			h( 'p', {}, 'Skolesjefen har rettet dokumentet, men etter ' + k.runder + ' kontroller er det fortsatt opplysninger som ikke stemmer med kildene, eller kilder som ikke er funnet. Nå må du bestemme hva som skal skje.' ),
+			h( 'h5', {}, 'Må rettes' ),
+			h( 'div', { class: 'sks-md sks-planboks', 'data-rulle': 'kilderettes', html: md( k.rettes || 'Se merknadene fra kildekontrolløren.' ) } ),
+			this.utvidbar( 'kildenotat', 'Alle merknadene fra kildekontrolløren', function () {
+				return self.tekstboks( 'notater/kontroll-kilder.md', k.runder );
+			} ),
+			this.utvidbar( 'kildedokument', 'Dokumentet slik det står nå', function () {
+				return self.tekstboks( 'dokument.md', 'kilder-' + k.runder );
+			} ),
+			h( 'label', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Hva skal skolesjefen gjøre med opplysningene?' ), felt ),
+			feil,
+			h( 'div', { class: 'sks-handlinger sks-mellomrom' }, slipp, runde )
 		);
 	};
 
@@ -1758,6 +1869,7 @@
 			self.endringUtkast = felt.value;
 		} );
 		var klar = h( 'input', { type: 'checkbox', checked: !! ( s.bestilling || {} ).klarsprak } );
+		var kilde = h( 'input', { type: 'checkbox', name: 'endring_kildekontroll', checked: !! ( s.bestilling || {} ).kildekontroll } );
 		var feil = h( 'div', { 'aria-live': 'polite' } );
 		var knapp = h( 'button', { type: 'button', class: 'sks-knapp sks-hoved', onclick: function () {
 			if ( ! felt.value.trim() ) {
@@ -1765,7 +1877,7 @@
 				return;
 			}
 			knapp.disabled = true;
-			api( 'saker/' + s.id + '/endring', { metode: 'POST', json: { instruks: felt.value, klarsprak: klar.checked, samtale: self.endringSamtale } } ).then( function ( ny ) {
+			api( 'saker/' + s.id + '/endring', { metode: 'POST', json: { instruks: felt.value, klarsprak: klar.checked, kildekontroll: kilde.checked, samtale: self.endringSamtale } } ).then( function ( ny ) {
 				self.endringUtkast = '';
 				self.endringSamtale = [];
 				self.tilstand = ny;
@@ -1802,7 +1914,10 @@
 			h( 'label', { class: 'sks-felt' }, h( 'span', { class: 'sks-etikett' }, 'Be skolesjefen om endringer' ), felt ),
 			viser,
 			h( 'div', { class: 'sks-handlinger sks-mellomrom' },
-				h( 'label', { class: 'sks-avkryss' }, klar, h( 'span', {}, 'La klarspråkrådgiveren gå gjennom språket igjen' ) ),
+				h( 'div', {},
+					h( 'label', { class: 'sks-avkryss' }, kilde, h( 'span', {}, 'La kildekontrolløren kontrollere den nye versjonen' ) ),
+					h( 'label', { class: 'sks-avkryss' }, klar, h( 'span', {}, 'La klarspråkrådgiveren gå gjennom språket igjen' ) )
+				),
 				knapp
 			),
 			feil
@@ -1986,6 +2101,24 @@
 		var gjeldende = ( s.versjoner || [] ).filter( function ( v ) {
 			return v.gjeldende;
 		} )[ 0 ];
+		var forbruk = 'Forbruk: ' + tall( b.inn ) + ' tokens inn og ' + tall( b.ut + b.tenk ) + ' ut' + ( b.sok ? ', ' + tall( b.sok ) + ' nettsøk' : '' ) + '.';
+		if ( ( s.bestilling || {} ).sakstype === 'kildekontroll' ) {
+			var utfall = {
+				stanset: 'Kildekontrolløren fant feil, eller kilder som ikke finnes. Rett dem før du bruker teksten.',
+				forbehold: 'Kildekontrolløren fant ingen feil, men noen opplysninger må du kontrollere selv.',
+				klar: 'Kildekontrolløren fant støtte i kildene for alle opplysningene den slo opp.',
+			}[ ( s.kilder || {} ).konklusjon ];
+			return h( 'section', { class: 'sks-resultat' + ( ( s.kilder || {} ).konklusjon === 'klar' ? '' : ' sks-resultat-varsel' ) },
+				h( 'h4', {}, 'Kontrollen er ferdig' ),
+				h( 'p', {}, utfall ),
+				h( 'div', { class: 'sks-nedlasting' }, s.utfiler.map( function ( f ) {
+					return h( 'span', { class: 'sks-nedlastingspar' }, h( 'a', { class: 'sks-knapp sks-hoved', href: f.url, download: f.navn }, '⤓ ' + f.etikett ),
+						f.md ? h( 'a', { class: 'sks-lenkeknapp', href: f.md.url, download: f.md.navn, title: 'Last ned som Markdown-fil' }, '.md' ) : null );
+				} ) ),
+				h( 'div', { class: 'sks-md sks-papir', 'data-rulle': 'kilderapport', html: md( s.dokument || '' ) } ),
+				h( 'p', { class: 'sks-hjelp' }, 'Kildekontrolløren er en språkmodell og kan overse feil. Ta stikkprøver av det som betyr mest. ', forbruk )
+			);
+		}
 		return h( 'section', { class: 'sks-resultat' },
 			h( 'h4', {}, gjeldende && gjeldende.nr > 1 ? 'Ferdig – versjon ' + gjeldende.nr : 'Ferdig' ),
 			s.melding ? h( 'div', { class: 'sks-melding-sjef' }, h( 'strong', {}, 'Melding fra skolesjefen' ), h( 'div', { class: 'sks-md', html: md( s.melding ) } ) ) : null,
@@ -2006,7 +2139,7 @@
 			this.tegnVersjoner(),
 			h( 'p', { class: 'sks-hjelp' },
 				'Kontroller alltid tall, lovhenvisninger og sitater før saken sendes ut. ',
-				'Forbruk: ' + tall( b.inn ) + ' tokens inn og ' + tall( b.ut + b.tenk ) + ' ut' + ( b.sok ? ', ' + tall( b.sok ) + ' nettsøk' : '' ) + '.'
+				forbruk
 			)
 		);
 	};
@@ -2021,14 +2154,16 @@
 			} );
 			return h( 'div', { class: 'sks-bestilling' },
 				h( 'dl', {},
-					h( 'dt', {}, b.sakstype === 'samtale' ? 'Bakgrunn' : 'Oppdraget' ), h( 'dd', { class: 'sks-pre' }, b.oppdrag || 'Ingen' ),
+					h( 'dt', {}, b.sakstype === 'samtale' ? 'Bakgrunn' : b.sakstype === 'kildekontroll' ? 'Opplysninger til kildekontrolløren' : 'Oppdraget' ), h( 'dd', { class: 'sks-pre' }, b.oppdrag || 'Ingen' ),
 					b.brukere ? [ h( 'dt', {}, 'Brukere, trinn og fag' ), h( 'dd', { class: 'sks-pre' }, b.brukere ) ] : null,
 					b.kjent ? [ h( 'dt', {}, 'Innlogging, integrasjoner og opplysninger' ), h( 'dd', { class: 'sks-pre' }, b.kjent ) ] : null,
 					b.standpunkt ? [ h( 'dt', {}, 'Foreløpig standpunkt' ), h( 'dd', { class: 'sks-pre' }, b.standpunkt ) ] : null,
 					b.mal ? [ h( 'dt', {}, 'Kommunens mal' ), h( 'dd', {}, b.mal ) ] : null,
 					b.kommune ? [ h( 'dt', {}, 'Kommune' ), h( 'dd', {}, b.kommune ) ] : null,
 					b.frist ? [ h( 'dt', {}, 'Frist og møtedato' ), h( 'dd', {}, b.frist ) ] : null,
-					h( 'dt', {}, 'Rådgivere' ), h( 'dd', {}, valgte.length ? valgte.join( ', ' ) : ( b.sakstype === 'samtale' ? 'Hele staben' : 'Skolesjefen velger' ) ),
+					b.kontrollfil ? [ h( 'dt', {}, 'Teksten som er kontrollert' ), h( 'dd', {}, b.kontrollfil ) ] : null,
+					b.sakstype === 'kildekontroll' ? null : [ h( 'dt', {}, 'Rådgivere' ), h( 'dd', {}, valgte.length ? valgte.join( ', ' ) : ( b.sakstype === 'samtale' ? 'Hele staben' : 'Skolesjefen velger' ) ) ],
+					b.sakstype === 'sak' ? [ h( 'dt', {}, 'Kildekontroll' ), h( 'dd', {}, b.kildekontroll ? 'Ja' : 'Nei' ) ] : null,
 					( s.dialog || [] ).length ? [ h( 'dt', {}, 'Avklaringer' ), h( 'dd', {}, h( 'ul', {}, s.dialog.map( function ( d ) {
 						if ( d.type === 'samtale' ) {
 						return h( 'li', {}, 'Saken er laget fra ', h( 'a', { href: '#sak-' + d.fra }, 'en samtale med staben' ), '. Samtalen følger med som avklaringer.' );
@@ -2040,7 +2175,10 @@
 						return h( 'li', {}, d.navn + ' (' + storrelse( d.storrelse ) + ')' );
 					} ) ) : 'Ingen' )
 				),
-				self.tilstand.faser[ 0 ] && self.tilstand.faser[ 0 ].oppgaver[ 0 ].fil ? self.utvidbar( 'fil:arbeidsplan.md', 'Skolesjefens arbeidsplan', function () {
+				b.sakstype === 'kildekontroll' && ! b.kontrollfil ? self.utvidbar( 'fil:dokument.md', 'Teksten som er kontrollert', function () {
+					return self.tekstboks( 'dokument.md', 1 );
+				} ) : null,
+				b.sakstype !== 'kildekontroll' && self.tilstand.faser[ 0 ] && self.tilstand.faser[ 0 ].oppgaver[ 0 ].fil ? self.utvidbar( 'fil:arbeidsplan.md', 'Skolesjefens arbeidsplan', function () {
 					var plan = self.tilstand.faser.reduce( function ( acc, f ) {
 						return acc.concat( f.oppgaver.filter( function ( o ) {
 							return o.fil === 'arbeidsplan.md';

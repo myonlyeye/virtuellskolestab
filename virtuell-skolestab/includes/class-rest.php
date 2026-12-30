@@ -91,6 +91,15 @@ class SKS_Rest {
 		);
 		register_rest_route(
 			self::NS,
+			'/saker/(?P<id>\d+)/kilder',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'kilder' ),
+				'permission_callback' => $sak,
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/saker/(?P<id>\d+)/endring',
 			array(
 				'methods'             => 'POST',
@@ -165,6 +174,7 @@ class SKS_Rest {
 			return new WP_Error( 'sks_mangler_nokkel', SKS_Innstillinger::mangler_nokkel_tekst(), array( 'status' => 400 ) );
 		}
 		$samtale = SKS_Samtale::SAKSTYPE === $r->get_param( 'sakstype' );
+		$kilder  = SKS_Kildekontroll::SAKSTYPE === $r->get_param( 'sakstype' );
 		$tekst   = function ( $navn, $maks ) use ( $r ) {
 			return mb_substr( sanitize_text_field( (string) $r->get_param( $navn ) ), 0, $maks );
 		};
@@ -177,7 +187,21 @@ class SKS_Rest {
 		if ( $samtale && ( '' === $tittel || '' === trim( $forste ) ) ) {
 			return new WP_Error( 'sks_mangler', __( 'Samtalen må ha en tittel og et første spørsmål.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
 		}
-		if ( ! $samtale && ( '' === $tittel || '' === $oppdrag ) ) {
+		$tekst_inn = '';
+		if ( $kilder ) {
+			// Teksten skal kontrolleres ordrett. Derfor fjernes bare ugyldige tegn, og blokken viser den uten HTML.
+			$tekst_inn = trim( str_replace( "\0", '', wp_check_invalid_utf8( (string) $r->get_param( 'tekst' ) ) ) );
+			$fil_inn   = sanitize_text_field( (string) $r->get_param( 'kontrollfil' ) );
+			if ( '' === $tekst_inn && '' === $fil_inn ) {
+				return new WP_Error( 'sks_mangler', __( 'Lim inn teksten som skal kontrolleres, eller last den opp som fil.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
+			}
+			if ( mb_strlen( $tekst_inn ) > 400000 ) {
+				return new WP_Error( 'sks_lang', __( 'Teksten er for lang. Del den opp, eller last den opp som fil.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
+			}
+			$tittel = '' !== $tittel ? $tittel : ( '' !== $fil_inn ? mb_substr( $fil_inn, 0, 200 ) : mb_substr( trim( strtok( $tekst_inn, "\n" ), " #*\t\r" ), 0, 80 ) );
+			$tittel = sanitize_text_field( $tittel );
+		}
+		if ( ! $samtale && ! $kilder && ( '' === $tittel || '' === $oppdrag ) ) {
 			return new WP_Error( 'sks_mangler', __( 'Saken må ha en tittel og et oppdrag.', 'virtuell-skolestab' ), array( 'status' => 400 ) );
 		}
 		if ( ! rest_sanitize_boolean( $r->get_param( 'personvern' ) ) ) {
@@ -193,8 +217,8 @@ class SKS_Rest {
 		$bestilling = array(
 			'tittel'     => $tittel,
 			'oppdrag'    => $oppdrag,
-			'sakstype'   => $samtale ? SKS_Samtale::SAKSTYPE : 'sak',
-			'leveranse'  => $samtale ? '' : ( in_array( $leveranse, self::LEVERANSER, true ) ? $leveranse : 'Saksframlegg' ),
+			'sakstype'   => $samtale ? SKS_Samtale::SAKSTYPE : ( $kilder ? SKS_Kildekontroll::SAKSTYPE : 'sak' ),
+			'leveranse'  => $samtale ? '' : ( $kilder ? 'Kildekontroll' : ( in_array( $leveranse, self::LEVERANSER, true ) ? $leveranse : 'Saksframlegg' ) ),
 			'mottaker'   => mb_substr( sanitize_text_field( (string) $r->get_param( 'mottaker' ) ), 0, 300 ),
 			'standpunkt' => mb_substr( sanitize_textarea_field( (string) $r->get_param( 'standpunkt' ) ), 0, 10000 ),
 			'kommune'    => mb_substr( sanitize_text_field( (string) $r->get_param( 'kommune' ) ), 0, 200 ),
@@ -202,13 +226,15 @@ class SKS_Rest {
 			'malform'    => 'nynorsk' === $r->get_param( 'malform' ) ? 'nynorsk' : 'bokmål',
 			'radgivere'  => $radgivere,
 			'klarsprak'  => rest_sanitize_boolean( $r->get_param( 'klarsprak' ) ),
+			'kildekontroll' => rest_sanitize_boolean( $r->get_param( 'kildekontroll' ) ),
 			'godkjenn_plan' => null === $r->get_param( 'godkjenn_plan' ) ? (bool) SKS_Innstillinger::hent( 'stopp_etter_plan' ) : rest_sanitize_boolean( $r->get_param( 'godkjenn_plan' ) ),
 			'pragmatiker' => in_array( $r->get_param( 'pragmatiker' ), array( 'auto', 'ja', 'nei' ), true ) ? $r->get_param( 'pragmatiker' ) : 'auto',
 			'dialog'     => array(),
 		);
-		if ( $samtale ) {
+		if ( $samtale || $kilder ) {
 			$bestilling['godkjenn_plan'] = false;
 			$bestilling['klarsprak']     = false;
+			$bestilling['kildekontroll'] = $kilder;
 			$bestilling['pragmatiker']   = 'nei';
 		}
 
@@ -219,7 +245,7 @@ class SKS_Rest {
 			$filer = self::filer( $r );
 			// En sak som lages fra en samtale, får dokumentene og samtalen med seg.
 			$fra = (int) $r->get_param( 'fra_samtale' );
-			if ( $fra && ! $samtale ) {
+			if ( $fra && ! $samtale && ! $kilder ) {
 				if ( ! SKS_Sak::hent( $fra ) || ! SKS_Orkestrering::er_samtale( $fra ) ) {
 					throw new Exception( __( 'Fant ikke samtalen saken skal lages fra.', 'virtuell-skolestab' ) );
 				}
@@ -241,7 +267,16 @@ class SKS_Rest {
 					'fra'   => $fra,
 				);
 			}
+			if ( $kilder && '' === $tekst_inn ) {
+				if ( ! in_array( $fil_inn, array_map( 'sanitize_text_field', wp_list_pluck( $filer, 'name' ) ), true ) ) {
+					throw new Exception( __( 'Filen som skal kontrolleres, kom ikke fram. Last den opp på nytt.', 'virtuell-skolestab' ) );
+				}
+				$bestilling['kontrollfil'] = $fil_inn;
+			}
 			$id = SKS_Sak::opprett( $bestilling, $filer );
+			if ( '' !== $tekst_inn ) {
+				SKS_Sak::skriv( $id, 'dokument.md', $tekst_inn . "\n" );
+			}
 			if ( SKS_Gjest::er_gjest() ) {
 				SKS_Gjest::tell_sak();
 			}
@@ -391,6 +426,19 @@ class SKS_Rest {
 		return rest_ensure_response( self::tilstand( $id ) );
 	}
 
+	/**
+	 * Saksbehandleren bestemmer hva som skal skje med et dokument kildekontrollen har stanset.
+	 */
+	public static function kilder( WP_REST_Request $r ) {
+		$id = (int) $r['id'];
+		try {
+			SKS_Orkestrering::avgjor_kilder( $id, (string) $r->get_param( 'handling' ), mb_substr( sanitize_textarea_field( (string) $r->get_param( 'rad' ) ), 0, 5000 ) );
+		} catch ( Throwable $e ) {
+			return new WP_Error( 'sks_kilder', $e->getMessage(), array( 'status' => 409 ) );
+		}
+		return rest_ensure_response( self::tilstand( $id ) );
+	}
+
 	public static function endring( WP_REST_Request $r ) {
 		$id = (int) $r['id'];
 		try {
@@ -398,7 +446,8 @@ class SKS_Rest {
 				$id,
 				mb_substr( sanitize_textarea_field( (string) $r->get_param( 'instruks' ) ), 0, 5000 ),
 				rest_sanitize_boolean( $r->get_param( 'klarsprak' ) ),
-				array_map( 'absint', (array) $r->get_param( 'samtale' ) )
+				array_map( 'absint', (array) $r->get_param( 'samtale' ) ),
+				rest_sanitize_boolean( $r->get_param( 'kildekontroll' ) )
 			);
 		} catch ( Throwable $e ) {
 			return new WP_Error( 'sks_endring', $e->getMessage(), array( 'status' => 409 ) );
@@ -628,6 +677,15 @@ class SKS_Rest {
 			);
 		}
 
+		// Kildekontrollen: konklusjonen, og det som må rettes når dokumentet er stanset.
+		$runde  = SKS_Orkestrering::siste_kilderunde( $id );
+		$kilder = $runde ? array(
+			'konklusjon' => $runde['konklusjon'],
+			'navn'       => SKS_Kildekontroll::navn( $runde['konklusjon'] ),
+			'rettes'     => $runde['rettes'],
+			'runder'     => count( SKS_Orkestrering::kilder( $id )['runder'] ),
+		) : null;
+
 		$venter   = SKS_Orkestrering::venter_pa( $id );
 		$planinfo = null;
 		if ( $plan ) {
@@ -651,7 +709,8 @@ class SKS_Rest {
 			'ferdig'     => $ferdig,
 			'utfiler'    => $utfiler,
 			'melding'    => $ferdig ? SKS_Sak::les( $id, 'melding.md' ) : null,
-			'dokument'   => $ferdig ? SKS_Orkestrering::gjeldende_tekst( $id ) : null,
+			'dokument'   => $ferdig ? ( SKS_Orkestrering::er_kildekontroll( $id ) ? SKS_Sak::les( $id, SKS_Kildekontroll::NOTAT ) : SKS_Orkestrering::gjeldende_tekst( $id ) ) : null,
+			'kilder'     => $kilder,
 			'bruk'       => $bruk,
 			'naa'        => time(),
 			'venter_pa'  => $venter,

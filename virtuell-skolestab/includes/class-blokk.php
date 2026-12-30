@@ -69,6 +69,7 @@ class SKS_Blokk {
 			'loggInnUrl'       => wp_login_url( get_permalink() ),
 			'roller'           => $roller,
 			'leveranser'       => SKS_Rest::LEVERANSER,
+			'nettsok'          => ! empty( $innst['nettsok'] ),
 			'parallelle'       => (int) $innst['parallelle'],
 			'maksRadgivere'    => (int) $innst['maks_radgivere'],
 			'maksFiler'        => (int) $innst['maks_filer'],

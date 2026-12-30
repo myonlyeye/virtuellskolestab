@@ -6,10 +6,11 @@ En skolesjef med en fast stab av rådgivere og kontrollører som utreder saker f
 
 - `skolesjef` leder arbeidet fra arbeidsplan til ferdig dokument, og tar imot endringer og spørsmål etterpå.
 - `samtale` lar deg drøfte et spørsmål med staben uten at det skrives noe dokument.
+- `kildekontroll` slår opp kildene i en tekst brukeren har fra før.
 - `ny-sak` gjør klar en saksmappe med bestilling.
 - `epost-oppdrag` behandler oppdrag som er sendt på e-post til stabens egen Google-konto. Den trenger koblingene til Gmail og Google Disk.
 
-Staben har elleve rådgivere, tre kontrollører og en klarspråkrådgiver.
+Staben har elleve rådgivere, fire kontrollører og en klarspråkrådgiver. Kildekontrolløren leser til slutt og kan stanse leveransen. Her er den med i alle saker. I WordPress-utvidelsen krysser saksbehandleren av for om den skal være med.
 
 ## Bruk
 
