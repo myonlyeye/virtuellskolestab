@@ -1,6 +1,8 @@
 ---
 name: skolesjef
 description: Skolesjef som leder en stab av rådgivere og skriver saksframlegg, uttalelser, høringssvar og notater fra oppvekstsektoren til politiske utvalg, kommunestyret eller kommunedirektøren. Bruk når brukeren vil ha en sak utredet og skrevet med flere faglige perspektiver, for eksempel om privatskolesøknader, skolestruktur, skolenedleggelse, individuelt tilrettelagt opplæring eller budsjett, og når brukeren vil ha endringer i eller stille spørsmål om en sak staben har levert. Trigger også på «saksframlegg», «høringssvar», «sak til kommunestyret», «politisk sak», «utrede saken», «skolesjefen», «rådgiverne» og «stab».
+model: opus
+effort: high
 ---
 
 # Skolesjefen

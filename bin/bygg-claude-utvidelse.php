@@ -52,6 +52,10 @@ $saksmappe = "## Slik leverer du\n\n"
 $saksmappe_kilder = bytt( $saksmappe, 'Får du ikke kontrollert en lovtekst, en veileder eller et tall mot kilden, markerer du det med «(ikke kontrollert mot kilde)», slik', 'Opplysninger du ikke får kontrollert, foreslår du at skolesjefen merker med «(ikke kontrollert mot kilde)» i dokumentet, slik', 'saksmappe' );
 $saksmappe_kilder = bytt( $saksmappe_kilder, 'med filnavnet og de to', 'med filnavnet, konklusjonen og de to', 'saksmappe' );
 
+// Modellen og tenkenivået til rådgiverne og kontrollørene (B29). Skolesjefens står i SKILL.md.
+$modell = 'opus';
+$niva   = 'medium';
+
 $samlet = "# Rolleinstrukser\n\n"
 	. "Dette er de samme instruksene som agentene i utvidelsen arbeider etter. Bruk dem når du må gjøre arbeidet til rådgiverne og kontrollørene selv, for eksempel i vanlig chat. Har du ikke tilgang til filer, skriver du notatet som et eget avsnitt i svaret i stedet for å lagre det.\n\n"
 	. "Skrivereglene i `skriveregler.md` gjelder for alle rollene.\n\n"
@@ -80,7 +84,7 @@ foreach ( SKS_Roller::alle() as $id => $r ) {
 	skriv(
 		"{$ut}/agents/{$id}.md",
 		"---\nname: {$id}\ndescription: " . json_encode( $r['beskrivelse'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
-		. "\ntools: " . ( $verktoy[ $id ] ?? $nett ) . "\nmodel: sonnet\n---\n\n{$t}\n\n" . ( 'kontroll-kilder' === $id ? $saksmappe_kilder : $saksmappe ) . "\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' )
+		. "\ntools: " . ( $verktoy[ $id ] ?? $nett ) . "\nmodel: {$modell}\neffort: {$niva}\n---\n\n{$t}\n\n" . ( 'kontroll-kilder' === $id ? $saksmappe_kilder : $saksmappe ) . "\n" . SKS_Roller::felles_regler( 'den målformen bestillingen oppgir, og bokmål når den ikke sier noe' )
 	);
 }
 skriv( "{$ut}/skills/skolesjef/references/roller.md", $samlet );

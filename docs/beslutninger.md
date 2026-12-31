@@ -383,6 +383,16 @@ Dette er instrukser til en modell og ikke tekniske sperrer. Sperren må ligge i 
 
 **Ikke prøvd.** Instruksene er bare testet mot attrappen, som ikke sier noe om kvaliteten på svarene.
 
+## B29. Claude-utvidelsen bruker Opus
+
+**Beslutning.** Alle de 16 agentene bruker Opus på middels nivå (`model: opus`, `effort: medium`), og ferdighetene der skolesjefen arbeider (`skolesjef`, `samtale` og `epost-oppdrag`), har Opus på høyt nivå (1.12.1). Agentene brukte Sonnet uten oppgitt nivå før. Fordelingen er den samme som standarden for tenkenivå i WordPress-utvidelsen.
+
+**Hvorfor.** Brukeren vil ha den beste modellen i alle rollene. Skolesjefen veier argumentene og skriver dokumentet, og trenger derfor det høyeste nivået. Navnet `opus` brukes uten versjonsnummer, slik at utvidelsen følger med når modellen fornyes.
+
+**Dette kan ikke styres fra utvidelsen.** Skolesjefen er en ferdighet og ikke en agent. `model` gjelder bare når brukeren starter ferdigheten med skråstrek, og `effort` gjelder bare til svaret er ferdig. Etter at arbeidsplanen er godkjent, gjelder det brukeren har valgt i samtalen. README-filen sier fra om det.
+
+**Ulempen.** Opus koster omtrent dobbelt så mye som Sonnet per tekstmengde. Blir forbruket for høyt, er klarspråkrådgiveren og den folkevalgte leseren de første som kan gå tilbake til Sonnet. Nivået til kildekontrolløren kan heves hvis den overser feil. Forbruket og kvaliteten er ikke målt.
+
 ## Åpne spørsmål
 
 - Arbeidsplanen bruker fortsatt JSON for hele svaret, og en ulesbar plan sender staben videre med reserverådgivere (B9). Det er foreslått å endre begge deler, men brukeren har ikke tatt stilling til det.

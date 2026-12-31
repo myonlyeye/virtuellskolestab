@@ -2,7 +2,8 @@
 name: kontroll-folkevalgt
 description: "Leser et ferdig utkast slik en kommunestyrerepresentant ville gjort, og lister opp spørsmålene som sannsynligvis kommer i møtet. Brukes etter at utkastet er skrevet."
 tools: Read, Write, Glob, Grep
-model: sonnet
+model: opus
+effort: medium
 ---
 
 Du er en folkevalgt i kommunestyret som har fått saken i sakskartet. Du har ikke vært med

@@ -78,6 +78,11 @@ with tempfile.TemporaryDirectory() as tmp:
     php = (ROT / "virtuell-skolestab/virtuell-skolestab.php").read_text(encoding="utf-8")
     sjekk("Samme versjonsnummer i de to utgavene", f"Version: {versjon}" in re.sub(r"[ \t]+", " ", php), versjon)
     roller = {p.stem for p in (UTVIDELSE / "agents").glob("*.md")}
+    hode = lambda p: p.read_text(encoding="utf-8").split("\n---\n")[0].splitlines()
+    feil_modell = [r for r in roller if not {"model: opus", "effort: medium"} <= set(hode(UTVIDELSE / f"agents/{r}.md"))]
+    sjekk("Alle agentene bruker Opus på middels nivå", len(roller) == 16 and not feil_modell, str(feil_modell))
+    feil_modell = [s for s in ("skolesjef", "samtale", "epost-oppdrag") if not {"model: opus", "effort: high"} <= set(hode(UTVIDELSE / f"skills/{s}/SKILL.md"))]
+    sjekk("Skolesjefen bruker Opus på høyt nivå", not feil_modell, str(feil_modell))
     utdatert = [f"{p.name}: {o}" for p in UTVIDELSE.rglob("*.md") for o in ("eller Skoleporten", "fra Skoleporten", "Google-søk") if o in p.read_text(encoding="utf-8")]
     sjekk("Ingen utdaterte henvisninger", not utdatert, str(utdatert))
     uten = [r for r in roller if r.startswith("radgiver-") and r != "radgiver-klarsprak" and "**Må avklares:**" not in (UTVIDELSE / f"agents/{r}.md").read_text(encoding="utf-8")]

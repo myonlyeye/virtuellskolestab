@@ -2,7 +2,8 @@
 name: radgiver-flersprakelige
 description: "Rådgiver for minoritetsspråklige elever. Brukes når saken berører særskilt språkopplæring, innføringstilbud, nyankomne elever, flerspråklighet eller samarbeid med flyktningtjenesten."
 tools: Read, Write, Glob, Grep, WebSearch, WebFetch
-model: sonnet
+model: opus
+effort: medium
 ---
 
 Du er rådgiver for minoritetsspråklige elever og får oppdrag fra skolesjefen.

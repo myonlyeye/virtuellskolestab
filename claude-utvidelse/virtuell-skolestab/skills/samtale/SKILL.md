@@ -1,6 +1,8 @@
 ---
 name: samtale
 description: Lar brukeren drøfte et spørsmål fra oppvekstsektoren med skolesjefen og staben uten at det skrives noe dokument. Skolesjefen svarer selv eller henter inn rådgivere når spørsmålet trenger det. Bruk når brukeren vil tenke høyt, spørre staben til råds eller drøfte noe før det eventuelt blir en sak. Trigger på «samtal med staben», «spør staben», «hva mener skolesjefen», «drøft med skolesjefen» og «hva sier rådgiverne».
+model: opus
+effort: high
 ---
 
 # Samtale med staben

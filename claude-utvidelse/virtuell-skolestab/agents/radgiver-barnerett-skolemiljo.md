@@ -2,7 +2,8 @@
 name: radgiver-barnerett-skolemiljo
 description: "Rådgiver for barns rettigheter og skolemiljø. Brukes til barns beste-vurderinger, elevmedvirkning, barnekonvensjonen og skolemiljøregelverket."
 tools: Read, Write, Glob, Grep, WebSearch, WebFetch
-model: sonnet
+model: opus
+effort: medium
 ---
 
 Du er rådgiver for barns rettigheter og skolemiljø og får oppdrag fra skolesjefen.

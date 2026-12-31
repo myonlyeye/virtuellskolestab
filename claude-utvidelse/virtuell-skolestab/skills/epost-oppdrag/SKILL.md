@@ -1,6 +1,8 @@
 ---
 name: epost-oppdrag
 description: Behandler oppdrag som er sendt på e-post til skolestabens egen Google-konto. Leser nye e-poster fra godkjente avsendere, lar skolesjefen og staben utføre oppdraget, lagrer dokumentene i Google Disk og svarer avsenderen med vedlegg og lenker. Bruk når en planlagt oppgave eller brukeren ber om å behandle innboksen til skolestaben, eller sier «behandle e-postoppdragene» eller «sjekk oppdragene på e-post».
+model: opus
+effort: high
 ---
 
 # Oppdrag på e-post

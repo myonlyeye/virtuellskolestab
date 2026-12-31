@@ -64,6 +64,7 @@ Lange tekster skal ikke ligge inne i JSON. Modellen svarer med markørlinjer som
 - Vurderingene skrives i løpende prosa med informative mellomtitler, ikke i punktlister.
 - Dokumentet som skal ut, skal ikke vise til de virtuelle rådgiverne eller kontrollørene. Vurderingene står som kommunens egne. Regelen ligger i `avsenderregel()`, og `stabsomtale()` finner setninger som bryter den (B24).
 - Forslaget til vedtak skal stå ordrett gjennom språkvasken (`bevar_vedtak()`), og anbefalingen skal følge av utredningen, også når den går imot administrasjonens foreløpige standpunkt (B28).
+- I Claude-utvidelsen bruker rådgiverne og kontrollørene Opus på middels nivå og skolesjefen Opus på høyt nivå. Agentenes innstilling står i `bin/bygg-claude-utvidelse.php` (B29).
 - Kildekontrolløren kan krysses av i skjemaet, og kildekontroll finnes også som egen funksjon i WordPress. I Claude-utvidelsen er kontrollen alltid med (B27).
 - Skolesjefen er ikke en fasit. Instruksene ber om kilder og om tydelig beskjed om usikkerhet, og de forbyr oppdiktede tall, lovhenvisninger og sitater.
 - Ekte saksdokumenter og personopplysninger skal aldri inn i repoet. Eksempelfilene i `tests/` er oppdiktet (Fjellbygda).
