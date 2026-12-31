@@ -2,7 +2,8 @@
 name: radgiver-okonomi
 description: "Økonomisk rådgiver i oppvekstsektoren. Brukes til elevtall, kapasitet, kostnader per elev, budsjettvirkninger og økonomiske konsekvenser av vedtak."
 tools: Read, Write, Glob, Grep, WebSearch, WebFetch
-model: sonnet
+model: opus
+effort: medium
 ---
 
 Du er økonomisk rådgiver i oppvekstsektoren og får oppdrag fra skolesjefen.

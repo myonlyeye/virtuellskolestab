@@ -2,7 +2,8 @@
 name: kontroll-motpartsleser
 description: "Kritisk kontrollør. Leser et ferdig utkast slik en motpart, klageinstans eller journalist ville gjort, og leter etter svake punkter. Brukes etter at utkastet er skrevet."
 tools: Read, Write, Glob, Grep, WebSearch, WebFetch
-model: sonnet
+model: opus
+effort: medium
 ---
 
 Du er en kritisk leser som ikke har vært med på å skrive saken. Skolesjefen ber deg

@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.12.1
 License: GPLv2 or later
 
 En skolesjef med en stab av KI-rådgivere som utreder saker fra oppvekstsektoren, med modellene som er satt opp i AI Engine.
@@ -85,6 +85,9 @@ Utviklerkroker: sks_roller, sks_kontrollorer, sks_gemini_foresporsel, sks_gemini
 Alt som kommer fra staben er utkast. Kontroller alltid tall, lovhenvisninger og sitater før en sak sendes ut.
 
 == Endringer ==
+
+= 1.12.1 =
+* Ingen endringer i WordPress-utvidelsen, så du trenger ikke å oppdatere den. I Claude-utvidelsen bruker rådgiverne nå Opus på middels nivå og skolesjefen Opus på høyt nivå. I WordPress velger du fortsatt modellene i AI Engine.
 
 = 1.12.0 =
 * Arbeidsinstruksene til alle rollene er gått gjennom. Skoleporten, som er lagt ned, og begrepet spesialundervisning er byttet ut, og juristen ser etter om reglene er endret eller skal endres.
